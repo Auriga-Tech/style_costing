@@ -55,6 +55,7 @@ doc_events = {
 fixtures = [
 	{"dt": "Cost Head"},
 	{"dt": "Cost Type"},
+	{"dt": "Production Category"},
 	{"dt": "Production Process"},
 	{"dt": "Season"},
 	{"dt": "Segment"},

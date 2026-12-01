@@ -1,0 +1,42 @@
+[
+ {
+  "category_name": "Cutting",
+  "docstatus": 0,
+  "doctype": "Production Category",
+  "modified": "2026-10-09 00:00:00.000000",
+  "name": "Cutting",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null
+ },
+ {
+  "category_name": "Sewing",
+  "docstatus": 0,
+  "doctype": "Production Category",
+  "modified": "2026-10-09 00:00:00.000000",
+  "name": "Sewing",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null
+ },
+ {
+  "category_name": "Finishing",
+  "docstatus": 0,
+  "doctype": "Production Category",
+  "modified": "2026-10-09 00:00:00.000000",
+  "name": "Finishing",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null
+ },
+ {
+  "category_name": "Packing",
+  "docstatus": 0,
+  "doctype": "Production Category",
+  "modified": "2026-10-09 00:00:00.000000",
+  "name": "Packing",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null
+ }
+]

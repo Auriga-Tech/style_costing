@@ -214,8 +214,9 @@ class TestStyleMaster(IntegrationTestCase):
 
 	# --- operation bulletin ----------------------------------------------
 	def test_operation_bulletin_scaffold(self):
-		_mk("Production Category", category_name="SMC Sewing")
 		rows = frappe.new_doc("Operation Bulletin").load_category()
+		blocks = [r["category"] for r in rows if r.get("lock_row") and r["category"] != "Total"]
+		self.assertEqual(blocks[:4], ["Cutting", "Sewing", "Finishing", "Packing"])
 		self.assertEqual(len(rows) % 3, 0)
 		self.assertTrue(any(r["category"] == "Total" for r in rows))
 

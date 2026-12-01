@@ -49,6 +49,10 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
   Groups hold fabric, trims and finished goods is now listed in Style Costing
   Settings. The fabric and
   trim specification fields stay on Item, shown only for items in those groups.
+- **Production Category ships with defaults** — Cutting, Sewing, Finishing and
+  Packing — so an Operation Bulletin has something to build its table from.
+  A bulletin's table now draws on a saved document, and an empty Production
+  Category master is explained instead of showing a blank table.
 - **Design And Marker is removed.** It was a standalone document with no logic
   and no link to the Marker tab on a style. The Marker tab is unchanged.
 - **Brand is no longer customised.** Is Customer Brand and Customer Name are

@@ -182,7 +182,6 @@
   {
    "fieldname": "marker_table",
    "fieldtype": "Table",
-   "label": "Marker Table",
    "options": "Marker Table"
   },
   {
@@ -427,8 +426,7 @@
   },
   {
    "fieldname": "design_and_marker_details",
-   "fieldtype": "Section Break",
-   "label": "Design Details"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "attach_design",

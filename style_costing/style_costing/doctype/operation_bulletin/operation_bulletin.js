@@ -361,7 +361,7 @@ frappe.ui.form.on('Operation Bulletin', {
 				"max-height",
 				"none"
 			  );
-			  document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
+			  frm.fields_dict.operation_bulletin_table.$wrapper.find(".dt-scrollable").css("overflow", "")
 			frm.datatable.refresh(frm.datatable.datamanager.data);
 			frm.refresh_field("gmt_smv")
 			frm.refresh_field("total_manpower")
@@ -382,7 +382,7 @@ frappe.ui.form.on('Operation Bulletin', {
 					backgroundColor: frappe.ui.color.get_color_shade(null),
 				});				
 			})
-			document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
+			frm.fields_dict.operation_bulletin_table.$wrapper.find(".dt-scrollable").css("overflow", "")
 			frm.datatable.refresh(frm.datatable.datamanager.data);
 		}
 		frm.check_row_closed = function (row) {
@@ -393,8 +393,16 @@ frappe.ui.form.on('Operation Bulletin', {
 			  return false;
 			}
 		  };
-		frm.load_datatable = function (data) {
+		frm.load_datatable = function (data, attempt) {
 		  frm.$child_wrapper = frm.fields_dict.operation_bulletin_table.$wrapper;
+		  // The table sizes itself from its container when it is drawn. A saved
+		  // bulletin reaches here while the form is still hidden, the container
+		  // measures zero, and no row is ever drawn - so wait until it shows.
+		  attempt = attempt || 0;
+		  if (!frm.$child_wrapper.is(":visible") && attempt < 50) {
+			setTimeout(function () { frm.load_datatable(data, attempt + 1); }, 100);
+			return;
+		  }
 		  frm.$child_wrapper.empty();
 		  let random_id = Math.floor(Math.random() * 1000000000 + 1);
 		  let $datatable_wrapper = $(
@@ -423,7 +431,7 @@ frappe.ui.form.on('Operation Bulletin', {
 			frm.get_ob_details(frm.datatable.datamanager.data)
 			
 		  }
-		  document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
+		  frm.fields_dict.operation_bulletin_table.$wrapper.find(".dt-scrollable").css("overflow", "")
 		};
 		frm.set_listeners = function () {
 		  var me = frm;
@@ -769,7 +777,7 @@ frappe.ui.form.on('Operation Bulletin', {
 			  }
 			  frm.datatable.refresh(frm.datatable.datamanager.data);
 			  frm.dirty();
-			  document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
+			  frm.fields_dict.operation_bulletin_table.$wrapper.find(".dt-scrollable").css("overflow", "")
 			  return control.set_value(value);
 			},
 			getValue: () => {
@@ -779,9 +787,12 @@ frappe.ui.form.on('Operation Bulletin', {
 		};
 	  },
 	  refresh: function (frm) {
-		if (frm.doc.operation_bulletin_data) {
+		// A bulletin saved before any Production Category existed holds an
+		// empty table; build it afresh rather than showing nothing.
+		let saved_rows = frm.doc.operation_bulletin_data ? JSON.parse(frm.doc.operation_bulletin_data) : [];
+		if (saved_rows.length) {
 			frm.record = false
-		  frm.load_datatable(JSON.parse(frm.doc.operation_bulletin_data));
+		  frm.load_datatable(saved_rows);
 		}
 		else{
 			get_operation_details(frm)
@@ -800,12 +811,15 @@ frappe.ui.form.on('Operation Bulletin', {
 			  doc: frm.doc,
 			  method: "load_category",
 			  callback: function (r) {
-				  if (r.message){
+				  // the table is one block of rows per Production Category, and
+				  // rows are added from the gear menu on a row - so with no
+				  // categories there is nothing to add a row to
+				  if (r.message && r.message.length){
 					frm.load_datatable(r.message)
 				  }
 				  else{
-					  frm.set_value("operation_bulletin_data","")
-					  frappe.msgprint("No Records found for production category")
+					  frm.load_datatable([])
+					  frm.set_intro(__("This table is built from your Production Categories (for example Cutting, Sewing, Finishing) and there are none yet. {0}, then reload this page.", ['<a href="/desk/production-category/new">' + __("Add a Production Category") + '</a>']), "orange");
 				  }
 			  },
 		  })

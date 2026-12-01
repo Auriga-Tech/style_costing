@@ -23,7 +23,9 @@ class OperationBulletin(Document):
 	def load_category(self):
 		"""Build the operation-bulletin scaffold: one header, one editable and
 		one total row per Production Category."""
-		categories = frappe.get_all("Production Category", pluck="name", order_by="name")
+		# in the order they were added, which for the shipped defaults is the
+		# order of production: Cutting, Sewing, Finishing, Packing
+		categories = frappe.get_all("Production Category", pluck="name", order_by="creation, name")
 
 		rows = []
 		for idx, category in enumerate(categories):

@@ -9,29 +9,30 @@
  "field_order": [
   "operation_bulletin_data",
   "operation_bulletin_table",
+  "details_section",
   "operation_bulletin_name",
   "style_no",
-  "gmt_desc",
   "customer",
+  "column_break_details_2",
+  "gmt_desc",
   "order_qty",
   "order_ref_no",
-  "section_break_2",
-  "section_break_8",
-  "working_hours",
-  "gmt_smv",
-  "total_manpower",
-  "column_break_8",
-  "h_target__hour",
-  "s_target__hour",
-  "column_break_5",
-  "column_break_12",
-  "update_table",
-  "removed_items",
-  "total_rate",
+  "column_break_details_3",
   "ob_date",
   "created_by",
   "attach_image",
   "attach_image_12",
+  "summary_section",
+  "working_hours",
+  "gmt_smv",
+  "total_manpower",
+  "column_break_summary_2",
+  "h_target__hour",
+  "s_target__hour",
+  "total_rate",
+  "column_break_summary_3",
+  "update_table",
+  "removed_items",
   "existing_category",
   "ob_order",
   "exi_cat",
@@ -85,14 +86,6 @@
    "label": "Order Ref No"
   },
   {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "section_break_8",
-   "fieldtype": "Section Break"
-  },
-  {
    "default": "8",
    "fieldname": "working_hours",
    "fieldtype": "Int",
@@ -114,10 +107,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "column_break_8",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "h_target__hour",
    "fieldtype": "Int",
@@ -130,14 +119,6 @@
    "fieldtype": "Int",
    "label": "70% Target / Hour",
    "read_only": 1
-  },
-  {
-   "fieldname": "column_break_5",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_12",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "update_table",
@@ -204,6 +185,32 @@
    "fieldtype": "Code",
    "hidden": 1,
    "label": "Row Values"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "column_break_details_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_details_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "column_break_summary_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_summary_3",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,

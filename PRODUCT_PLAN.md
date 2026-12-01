@@ -8,7 +8,7 @@ industry**.
 |---|---|
 | App | `style_costing` |
 | Module | Style Costing |
-| Repo | `github.com/auriga-ajaytak/style_costing` |
+| Repo | `github.com/Auriga-Tech/style_costing` — branch `version-16` for Frappe / ERPNext v16 |
 | Current version | 0.0.1 (unreleased work on `main`, see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
@@ -208,7 +208,7 @@ of an input item to a finished material: sequence, process type, input/output
 item-colour-size, required qty, loss %, yarn conversion, rates.
 
 **Masters** — ~25 master DocTypes across style, fabric/trim technical, costing,
-production, lab testing and planning. Six ship with default data.
+production, lab testing and planning. Seven ship with default data.
 
 ### 2.5 What exists today vs. what a product needs
 

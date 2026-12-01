@@ -35,7 +35,7 @@ The rest of this page is for whoever installs and maintains the app.
 ## Install
 
 ```bash
-bench get-app https://github.com/auriga-ajaytak/style_costing.git
+bench get-app https://github.com/Auriga-Tech/style_costing.git --branch version-16
 bench --site <site> install-app style_costing
 bench build --app style_costing
 ```
@@ -50,7 +50,7 @@ Groups hold fabric, trims and finished goods.
 **59 DocTypes.** Style Master is the only one most users open; it is
 submittable and carries 112 fields across 10 tabs. Around 25 are masters
 (seasons, segments, cost heads, lab tests, ...), one is the settings page, and
-the rest are the child tables behind Style Master's grids. Six masters ship
+the rest are the child tables behind Style Master's grids. Seven masters ship
 with generic default records.
 
 **Style Costing Settings** — the style naming series, the defaults a new style
