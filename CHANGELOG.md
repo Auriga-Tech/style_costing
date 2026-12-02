@@ -2,7 +2,7 @@
 
 All notable changes to Style Costing. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0 — 2026-12-02
 
 ### Added
 - **Style Costing Settings** — naming series, default style rate, default

@@ -9,7 +9,7 @@ industry**.
 | App | `style_costing` |
 | Module | Style Costing |
 | Repo | `github.com/Auriga-Tech/style_costing` — branch `version-16` for Frappe / ERPNext v16 |
-| Current version | 0.0.1 (unreleased work on `main`, see CHANGELOG.md) |
+| Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
 | Scale | 58 DocTypes · 4 reports · 2 print formats · 3,745 lines client JS · 35 integration tests |
