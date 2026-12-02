@@ -272,6 +272,25 @@ class TestStyleMaster(IntegrationTestCase):
 		)
 		self.assertTrue(any("awaiting approval" in (s or "") for s in logs), logs)
 
+	# --- desk app ---------------------------------------------------------
+	def test_app_is_registered_on_the_desk(self):
+		icon = frappe.get_doc("Desktop Icon", "Style Costing")
+		self.assertEqual((icon.icon_type, icon.app, icon.hidden), ("App", "style_costing", 0))
+		self.assertTrue(icon.logo_url.endswith("style-costing-logo.svg"))
+		self.assertEqual(frappe.db.get_value("Workspace", "Style Costing", "app"), "style_costing")
+
+	def test_every_sidebar_link_points_at_something_that_exists(self):
+		sidebar = frappe.get_doc("Workspace Sidebar", "Style Costing")
+		for item in sidebar.items:
+			if item.type == "Link":
+				self.assertTrue(frappe.db.exists(item.link_type, item.link_to), item.link_to)
+
+	def test_app_tile_is_only_for_people_with_a_role_in_the_app(self):
+		self.assertTrue(setup.has_app_permission())
+		outsider = _mk_user("smc-outsider@example.com", "Desk User")
+		with self.set_user(outsider):
+			self.assertFalse(setup.has_app_permission())
+
 	# --- roles ------------------------------------------------------------
 	def test_roles_and_change_tracking(self):
 		meta = frappe.get_meta("Style Master")

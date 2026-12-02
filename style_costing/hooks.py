@@ -4,6 +4,18 @@ app_publisher = "Auriga IT"
 app_description = "Apparel style master and style costing for ERPNext"
 app_email = "ajay@aurigait.com"
 app_license = "gpl-3.0"
+app_logo_url = "/assets/style_costing/images/style-costing-logo.svg"
+app_home = "/app/style-costing"
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": app_home,
+		"has_permission": "style_costing.setup.has_app_permission",
+	}
+]
 
 # Apps
 # ------------------
@@ -50,7 +62,7 @@ doc_events = {
 # needs. Site-specific data such as merchandisers is not shipped; sample
 # records for trials live in style_costing/demo and install from the settings page. The v13 app also exported a
 # site-wide dump of all 34 Workspaces, which would overwrite the standard
-# ERPNext ones - the Styling workspace is a proper app workspace here instead.
+# ERPNext ones - the Style Costing workspace is a proper app workspace here instead.
 
 fixtures = [
 	{"dt": "Cost Head"},

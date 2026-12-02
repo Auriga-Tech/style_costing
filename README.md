@@ -40,14 +40,14 @@ bench --site <site> install-app style_costing
 bench build --app style_costing
 ```
 
-Then open the **Styling** workspace and follow
+Then open the **Style Costing** app from the desk and follow
 [Set up](docs/user-guide.md#1-set-up-once) in the user guide. The one step that
 cannot be skipped is listing, in Style Costing Settings, which of your Item
 Groups hold fabric, trims and finished goods.
 
 ## What the app adds
 
-**59 DocTypes.** Style Master is the only one most users open; it is
+**58 DocTypes.** Style Master is the only one most users open; it is
 submittable and carries 112 fields across 10 tabs. Around 25 are masters
 (seasons, segments, cost heads, lab tests, ...), one is the settings page, and
 the rest are the child tables behind Style Master's grids. Seven masters ship
@@ -81,7 +81,9 @@ has a submitted BOM is left alone.
 **Print formats** — *Style Costing Sheet* (internal) and *Buyer Cost Sheet*
 (buyer columns only).
 
-**Workspace** — "Styling": number cards, charts of styles by buyer, season and
+**Desk app** — a "Style Costing" tile with its own sidebar (shown to the app's
+roles and System Managers), and a workspace: shortcuts, number cards, charts of
+styles by buyer, season and
 merchandiser, and links to every document, master and report.
 
 **Item and Item Group are left as ERPNext ships them, with one exception.**
@@ -116,6 +118,8 @@ style_costing/
 │   ├── style_form.js               Style Master client-side form logic
 │   ├── style_costing.bundle.js
 │   ├── item.js, item_list.js, quotation.js
+├── desktop_icon/                   the app tile on the desk
+├── workspace_sidebar/              the app's sidebar menu
 ├── fixtures/                       structural defaults (cost heads, seasons, segments, ...)
 ├── approval.py                     the optional approval workflow
 ├── bom.py                          BOM generation from a style
@@ -123,13 +127,13 @@ style_costing/
 ├── demo/                           sample records, installed from the settings page
 └── style_costing/
     ├── custom/                     Customize Form exports (Item, Quotation, Sales Order)
-    ├── doctype/                    59 DocTypes
+    ├── doctype/                    58 DocTypes
     ├── report/                     4 script reports
     ├── print_format/               Style Costing Sheet, Buyer Cost Sheet
     ├── dashboard_chart/, number_card/
     ├── notification/               approval notifications
     ├── module_onboarding/, onboarding_step/
-    └── workspace/styling/          the "Styling" workspace
+    └── workspace/style_costing/    the "Style Costing" workspace
 ```
 
 ## Notes on the v13 → v16 port
@@ -209,7 +213,7 @@ off disk, so Customize Form changes never reached the datatable. It now returns
 The v13 `fixtures/workspace.json` was a 432 KB dump of **all 34 workspaces on
 the source site** — Accounting, HR, Healthcare, Education and the rest.
 Installing it would overwrite the standard ERPNext workspaces. Only this app's
-own workspace was ported, rebuilt as `workspace/styling` in the v16 `content`
+own workspace was ported, rebuilt as `workspace/style_costing` in the v16 `content`
 format.
 
 `fixtures/custom_field.json` duplicated the Item fields already in
@@ -223,8 +227,9 @@ was not carried over.
 
 **Do not name a Workspace after a DocType.** The v16 desk resolves
 `/desk/<slug>/...` to a Workspace before a DocType, so a workspace named after a
-style form would shadow that form. The workspace is called "Styling", as it was
-in v13.
+style form would shadow that form. The workspace is called "Style Costing"; the
+app therefore has no DocType of that name (an unused child table that had it was
+removed).
 
 ## Tests
 

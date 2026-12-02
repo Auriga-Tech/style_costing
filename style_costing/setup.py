@@ -16,6 +16,14 @@ ROLE_PROFILES = {
 }
 
 
+# who the Style Costing app tile on the desk is for
+APP_ROLES = ("System Manager", "Costing Manager", "Merchandiser", "Production Planner")
+
+
+def has_app_permission() -> bool:
+	return bool(set(APP_ROLES) & set(frappe.get_roles()))
+
+
 def after_install():
 	create_role_profiles()
 

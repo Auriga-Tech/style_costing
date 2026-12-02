@@ -15,11 +15,11 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
   Reconciliation; Style Order Tracking.
 - **Role profiles** — Style Merchandiser, Style Costing Manager and Style
   Production Planner, each with the ERPNext roles it needs.
-- **Number cards** on the Styling workspace, and a user guide in `docs/`.
+- **Number cards** on the Style Costing workspace, and a user guide in `docs/`.
 - **BOM generation** — Create → BOMs on a Style Master drafts an ERPNext BOM for
   each garment Item linked to the style.
 - **Buyer Cost Sheet** print format — buyer columns only.
-- **Dashboard charts** on the Styling workspace — styles by buyer, season and
+- **Dashboard charts** on the Style Costing workspace — styles by buyer, season and
   merchandiser.
 - **Notifications** — to Costing Managers when a style is marked Costed, and to
   its owner when it is approved (in-app, with the approval workflow on).
@@ -53,6 +53,10 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
   Packing — so an Operation Bulletin has something to build its table from.
   A bulletin's table now draws on a saved document, and an empty Production
   Category master is explained instead of showing a blank table.
+- **Style Costing is an app on the desk** — a tile with its own icon, a sidebar
+  menu and a regrouped workspace (renamed from "Styling"). The tile shows to the
+  app's roles and System Managers. An unused "Style Costing" child table is
+  removed.
 - **Design And Marker is removed.** It was a standalone document with no logic
   and no link to the Marker tab on a style. The Marker tab is unchanged.
 - **Brand is no longer customised.** Is Customer Brand and Customer Name are

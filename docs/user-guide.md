@@ -30,7 +30,12 @@ each garment design, fill in what goes into it, and the app shows you the cost
 per piece and the price at different margins. When the buyer agrees, the same
 style follows through to the quotation, the sales order and the production BOM.
 
-Everything lives in the **Styling** workspace. Open it from the sidebar.
+Everything lives in the **Style Costing** app. Open it from the desk: click the
+blue price-tag tile. The menu on the left then lists every document, report and
+master, and the page itself has shortcuts, counts and charts.
+
+You see the tile if you have one of the app's roles (Costing Manager,
+Merchandiser, Production Planner) or are a System Manager.
 
 ## Words used in this guide
 
@@ -53,11 +58,11 @@ Everything lives in the **Styling** workspace. Open it from the sidebar.
 ## 1. Set up (once)
 
 Someone with the **Costing Manager** or **System Manager** role does this once.
-The Styling workspace shows a checklist for the same four steps.
+The Style Costing page shows a checklist for the same four steps.
 
 ### Step 1 — Open Style Costing Settings
 
-Go to **Styling → Costing → Style Costing Settings**.
+Go to **Style Costing → Settings**.
 
 If anything still needs attention, an orange message at the top of the page
 tells you what. Work through the page from top to bottom:
@@ -115,7 +120,7 @@ buyers, quotations and BOMs.
 
 ### Step 4 — Fill in your masters
 
-Under **Styling → Masters** you will find short lists the style form picks
+Under **Style Costing → Masters** you will find short lists the style form picks
 from: Season, Segment, Size Series and others. Seasons,
 segments, cost heads, cost types, production processes and value additions
 arrive with a few generic entries. Add your own as you need them.
@@ -143,7 +148,7 @@ you have since used on a real document is kept, and you are told which.
 
 ## 2. Cost your first style
 
-Go to **Styling → Style Master → Add Style Master**. The form has ten tabs.
+Go to **Style Costing → Style Master → Add Style Master**. The form has ten tabs.
 You do not need all of them: the first and third are enough for a costing.
 
 ### Tab 1 — Style Details
@@ -300,7 +305,7 @@ material and tells you if it:
 
 ## 6. Reports
 
-All four are under **Styling → Reports**.
+All four are under **Style Costing → Reports**.
 
 | Report | Use it to answer |
 |---|---|
@@ -309,7 +314,7 @@ All four are under **Styling → Reports**.
 | **BOM Costing Reconciliation** | Does the production BOM match the costing? |
 | **Style Order Tracking** | Which styles turned into orders, and how much was ordered? |
 
-The Styling workspace also shows how many styles are in progress and submitted,
+The Style Costing page also shows how many styles are in progress and submitted,
 and charts of styles by buyer, season and merchandiser.
 
 ---
