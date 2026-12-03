@@ -2,6 +2,8 @@
 # See license.txt
 """End-to-end checks for the v13 -> v16 port of Style Master."""
 
+import json
+
 import frappe
 from frappe.model.workflow import apply_workflow
 from frappe.tests import IntegrationTestCase
@@ -51,6 +53,15 @@ class TestStyleMaster(IntegrationTestCase):
 			parent_item_group="All Item Groups",
 			is_group=0,
 		)
+		cls.garment_group = _mk(
+			"Item Group",
+			item_group_name="SMC Test Garment",
+			parent_item_group="All Item Groups",
+			is_group=0,
+		)
+		_list_item_groups(
+			{cls.fabric_group: "Fabric", cls.trims_group: "Trims", cls.garment_group: "Finished Goods"}
+		)
 		cls.fabric_item = _mk(
 			"Item",
 			item_code="SMC-TEST-POPLIN",
@@ -70,12 +81,6 @@ class TestStyleMaster(IntegrationTestCase):
 			composition="Polyester",
 		)
 		cls.customer = _mk("Customer", customer_name="SMC Test Buyer")
-		cls.garment_group = _mk(
-			"Item Group",
-			item_group_name="SMC Test Garment",
-			parent_item_group="All Item Groups",
-			is_group=0,
-		)
 		cls.garment_item = _mk(
 			"Item",
 			item_code="SMC-TEST-SHIRT",
@@ -84,9 +89,6 @@ class TestStyleMaster(IntegrationTestCase):
 			stock_uom="Nos",
 			is_stock_item=0,
 			composition="100% Cotton",
-		)
-		_list_item_groups(
-			{cls.fabric_group: "Fabric", cls.trims_group: "Trims", cls.garment_group: "Finished Goods"}
 		)
 
 	# --- Item and Item Group are left alone ------------------------------
@@ -274,16 +276,33 @@ class TestStyleMaster(IntegrationTestCase):
 
 	# --- desk app ---------------------------------------------------------
 	def test_app_is_registered_on_the_desk(self):
-		icon = frappe.get_doc("Desktop Icon", "Style Costing")
-		self.assertEqual((icon.icon_type, icon.app, icon.hidden), ("App", "style_costing", 0))
-		self.assertTrue(icon.logo_url.endswith("style-costing-logo.svg"))
-		self.assertEqual(frappe.db.get_value("Workspace", "Style Costing", "app"), "style_costing")
+		tile = frappe.get_hooks("add_to_apps_screen", app_name="style_costing")[0]
+		self.assertEqual(tile["route"], "/app/style-costing")
+		self.assertTrue(tile["logo"].endswith("style-costing-logo.svg"))
+		self.assertEqual(frappe.db.get_value("Workspace", "Style Costing", ["module", "standard"]), ("Style Costing", 1))
 
-	def test_every_sidebar_link_points_at_something_that_exists(self):
-		sidebar = frappe.get_doc("Workspace Sidebar", "Style Costing")
-		for item in sidebar.items:
-			if item.type == "Link":
-				self.assertTrue(frappe.db.exists(item.link_type, item.link_to), item.link_to)
+	def test_sidebar_is_installed_and_every_link_exists(self):
+		if not frappe.db.exists("DocType", "Sidebar"):
+			self.skipTest("this Frappe version still uses Workspace Sidebar")
+		sidebar = frappe.get_doc("Sidebar", "Style Costing")
+		links = [item for item in sidebar.items if item.type == "Link"]
+		for item in links:
+			self.assertTrue(frappe.db.exists(item.link_type, item.link_to), item.link_to)
+		targets = {item.link_to for item in links}
+		for expected in ("Style Master", "Operation Bulletin", "Style Costing Settings"):
+			self.assertIn(expected, targets)
+
+	def test_older_sidebar_file_lists_the_same_links(self):
+		"""Sites still on the icon grid read the older fixture; keep the two in step."""
+
+		def links(*path):
+			with open(frappe.get_app_path("style_costing", *path)) as f:
+				return [i["link_to"] for i in json.load(f)["items"] if i["type"] == "Link"]
+
+		self.assertEqual(
+			links("workspace_sidebar", "style_costing.json"),
+			links("style_costing", "sidebar", "style_costing", "style_costing.json"),
+		)
 
 	def test_app_tile_is_only_for_people_with_a_role_in_the_app(self):
 		self.assertTrue(setup.has_app_permission())
@@ -350,6 +369,8 @@ class TestStyleMaster(IntegrationTestCase):
 
 	# --- demo data --------------------------------------------------------
 	def test_demo_data_installs_and_removes_cleanly(self):
+		if frappe.db.get_single_value("Style Costing Settings", "demo_records") not in (None, "", "[]"):
+			self.skipTest("demo data is installed on this site")
 		self.assertEqual(demo.install(), 10)
 		self.assertTrue(frappe.db.exists("Item", {"item_name": "Demo Mens Shirt"}))
 		self.assertTrue(frappe.db.exists("Merchandiser", "Demo Merchandiser 1"))
@@ -407,6 +428,12 @@ class TestStyleMaster(IntegrationTestCase):
 
 		doc.submit()
 		self.assertEqual(bom.generate_boms(style.name)["skipped"], [garment.name])
+
+	def test_costing_sheet_prints_without_template_errors(self):
+		style = self._build("Style Master")
+		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
+		self.assertNotIn("no such element", html)
+		self.assertIn("SMC Test Shirt", html)
 
 	# --- reports ----------------------------------------------------------
 	def test_style_costing_summary_report(self):

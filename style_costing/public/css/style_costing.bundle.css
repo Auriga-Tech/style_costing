@@ -1,0 +1,13 @@
+/* The Fabric and Trims grids on a Style Master. An empty grid otherwise
+   reserves most of a screen for its "No Data" message. */
+.frappe-control[data-fieldname$="_html_table"] .dt-scrollable:has(.dt-scrollable__no-data) {
+	height: 72px !important;
+}
+
+.frappe-control[data-fieldname$="_html_table"] .dt-scrollable > .dt-scrollable__no-data {
+	width: 100% !important;
+	height: 100% !important;
+	display: flex;
+	align-items: center;
+	padding-left: var(--padding-md);
+}

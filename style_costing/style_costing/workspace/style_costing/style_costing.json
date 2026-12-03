@@ -398,7 +398,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-02 00:00:01.000000",
+ "modified": "2026-12-03 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "module_onboarding": "Style Costing Onboarding",
@@ -441,6 +441,7 @@
    "type": "DocType"
   }
  ],
+ "standard": 1,
  "title": "Style Costing",
  "type": "Workspace"
 }

@@ -48,7 +48,7 @@ Merchandiser, Production Planner) or are a System Manager.
 | **Consumption** | How much of a material one garment uses, for example 1.5 metres of fabric. |
 | **SMV** | Standard Minute Value: the minutes of work a garment needs. |
 | **Costing sheet** | The summary table that adds everything up to a cost per piece. |
-| **Our / Buyer columns** | Most rows have two sets of figures: what it really costs you ("our") and what you show the buyer. |
+| **Our / Buyer columns** | Rows can hold two sets of figures: what it really costs you ("our") and what you show the buyer. Manufacturing and Other Cost rows have both. The Fabric and Trims grids currently show only "our" columns. |
 | **Markup** | The percentage you add on top of cost to reach a selling price. |
 | **BOM** | Bill of Materials: the list of materials ERPNext uses to plan production. |
 | **Item Group** | ERPNext's folders for items. This app needs to know which folders hold fabric and which hold trims. |
@@ -184,7 +184,10 @@ appear when you do.
 5. In **Other Cost**, add overheads, commission and similar charges. Your
    default cost heads are already there.
 
-As you type, the **costing sheet** at the bottom updates:
+The **costing sheet** at the bottom summarises it. **On a new style, click Save
+once first**: until then the sheet does not refresh from the Fabric and Trims
+grids. After that it updates as you type. Fill in, or remove, any blank row
+before relying on the totals.
 
 | Line | Meaning |
 |---|---|
@@ -259,7 +262,7 @@ format:
 
 | Format | Shows | For |
 |---|---|---|
-| **Buyer Cost Sheet** | The buyer's figures only. | Sending to the buyer. |
+| **Buyer Cost Sheet** | The buyer's figures only. Fabric and trim amounts print as zero for now, because the buyer columns cannot be entered on the form. | Sending to the buyer, once that is resolved. |
 | **Style Costing Sheet** | Your own costs. | Internal use. Do not send this one out. |
 
 **Make a quotation.** Create an ERPNext **Quotation** for the buyer and add your

@@ -2,6 +2,20 @@
 
 All notable changes to Style Costing. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- On Frappe 16.62 and later a fresh install had no curated sidebar: the app now
+  ships a `Sidebar` record. The older files stay for sites still on the icon grid.
+- A Quotation of styles could not be saved: ERPNext's blank row in the hidden
+  Items table failed the mandatory check.
+- The Style Costing Sheet printed a template error for Style Type, showed the
+  document number as Garment, and printed "None" for empty fields.
+- Empty Fabric and Trims grids no longer take up most of a screen.
+- Developer notes no longer show under HSN/SAC on the Item form, and the
+  onboarding step no longer mentions a removed setting.
+- The test suite runs on a brand-new site, which is why CI had been failing.
+
 ## 1.0.0 — 2026-12-02
 
 ### Added

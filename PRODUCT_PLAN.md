@@ -12,14 +12,14 @@ industry**.
 | Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
-| Scale | 58 DocTypes · 4 reports · 2 print formats · 3,745 lines client JS · 35 integration tests |
+| Scale | 58 DocTypes · 4 reports · 2 print formats · 3,745 lines client JS · 40 integration tests |
 | Target | Public release — any garment exporter or CMT manufacturer on ERPNext |
 
 ### Status at a glance — 2026-10-07
 
 | Phase | State |
 |---|---|
-| 0 — Installable | ✅ Done. Not yet proven on a fresh site. |
+| 0 — Installable | ✅ Done. Proven on a fresh site with Frappe 16.62.2 / ERPNext 16.62.0 (2026-12-03). |
 | 1 — Correct | Company field and Item override handling done. Everything that changes a computed number is **parked** (§8.1). |
 | 2 — A product | ✅ Roles, role profiles, permissions, change tracking, approval workflow, onboarding. Buyer role **deferred**. |
 | 3 — Defensible | Reports, charts, BOM generation and reconciliation done. Server-side costing **parked**; costing versions **deferred**. |
@@ -224,7 +224,7 @@ production, lab testing and planning. Seven ship with default data.
 | Settings single | ✅ Style Costing Settings | base currency, precision |
 | Migration patches | none, by decision | — |
 | Server-side costing API | **none** | all computation is client-side |
-| CI | workflow added | not yet seen to pass |
+| CI | workflow added | failed until the `before_tests` hook was added; not yet seen to pass |
 | Licence file | ✅ GPL-3.0 | — |
 
 ---
@@ -385,8 +385,9 @@ reproduced exactly, out of the box, with no Customize Form changes.
 - ⏸ Server-side costing engine (§4.1) — *parked, §8.1*
 - Reports and dashboard charts (§4.2) — ✅ Style Costing Summary (covers the
   buyer-wise register and margin analysis through its filters) and Fabric and
-  Trim Consumption. Both read stored values only. Charts, version comparison
-  and reconciliation still to do.
+  Trim Consumption, BOM Costing Reconciliation and Style Order Tracking; three
+  group-by charts. Still to do: margin trend, cost-head contribution and
+  quote-to-order charts; version comparison.
 - ~~BOM generation from a style (§3.6)~~ ✅ done — a draft BOM per garment item linked to the style. Every variant gets the same materials; ⏭ variant-specific BOMs (size and colour rows) are deferred.
 - ⏭ Costing versions with comparison — *deferred by the product owner; a snapshot inside the style is the recommended design*
 - ~~BOM ↔ costing reconciliation report~~ ✅ done
@@ -398,7 +399,9 @@ reproduced exactly, out of the box, with no Customize Form changes.
 - Quantity-break pricing
 - ~~Buyer-facing cost sheet print format using the existing buyer columns~~ ✅ done — line items and the sales price; no buyer total, because none is stored
 - Cost sheet importer — map a customer's own spreadsheet columns onto the style
-- CI running the test suite against Frappe v16 — ✅ workflow added, not yet seen to pass on GitHub
+- CI running the test suite against Frappe v16 — workflow added; it failed on
+  every run because a fresh site had no company. Fixed locally with a
+  `before_tests` hook, awaiting a push to confirm.
 - Public documentation, changelog, semantic versioning — ✅ changelog and a user guide (`docs/user-guide.md`)
 - ~~Demo dataset installable and removable in one action~~ ✅ done — masters only, no sample style
 
@@ -448,6 +451,18 @@ a single demo call.
    abstraction is needed for non-Indian deployments?
 
 ### 8.1 Open findings in the costing code — to discuss
+
+Found by testing on 2026-12-03 and **not fixed**, pending the product owner:
+
+- On a new, unsaved style `updateCoreTable` throws (`clear_table` on rows that
+  are not child documents), so the costing sheet does not refresh from the
+  Fabric and Trims grids until the style has been saved.
+- A blank fabric or trim row turns the cost totals into text: `0 + ""` is then
+  concatenated, so 45 + 10 showed as 4,510.
+- The buyer columns on Fabric and Trims are `hidden`, so buyer material figures
+  cannot be entered and the Buyer Cost Sheet prints them as zero.
+- A submitted style opens marked "Not Saved", because the form writes into it
+  while rendering.
 
 **Standing rule (product owner, 2026-10-06):** nothing that changes a computed
 number is built until the whole module has been tested and the change is asked

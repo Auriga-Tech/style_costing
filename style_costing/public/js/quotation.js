@@ -11,6 +11,12 @@ frappe.ui.form.on("Quotation", {
 	onload_post_render: function (frm) {
 		$(".custom-actions").hide();
 	},
+	// ERPNext starts a quotation with one blank row in Items. The table is
+	// hidden here, so that row would block saving with an error about a field
+	// nobody can reach.
+	validate: function (frm) {
+		drop_blank_item_rows(frm);
+	},
 	currency: function (frm) {
 		frm.set_currency_labels(["rate"], frm.doc.currency, "styles");
 	},
@@ -46,6 +52,21 @@ function hide_core_fields_sections(frm) {
 			frm.set_df_property(fieldname, "hidden", 1);
 		}
 	});
+}
+
+function drop_blank_item_rows(frm) {
+	if (!(frm.doc.styles || []).length) return;
+
+	const rows = frm.doc.items || [];
+	const filled = rows.filter((row) => row.item_code || row.item_name);
+	if (filled.length === rows.length) return;
+
+	rows.filter((row) => !filled.includes(row)).forEach((row) => {
+		frappe.model.clear_doc(row.doctype, row.name);
+	});
+	frm.doc.items = filled;
+	filled.forEach((row, i) => (row.idx = i + 1));
+	frm.refresh_field("items");
 }
 
 frappe.ui.form.on("Quotation Style Master", {
