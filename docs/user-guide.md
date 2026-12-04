@@ -136,8 +136,7 @@ Before your first style you need at least:
 
 ### Want to try it first? Use the demo data
 
-In Style Costing Settings click **Install Demo Data**. You get three
-merchandisers, three item groups (already listed in the settings), a fabric, a
+In Style Costing Settings click **Install Demo Data**. You get three item groups (already listed in the settings), a fabric, a
 button, a garment item and
 a buyer — enough to build a style straight away.
 
@@ -184,10 +183,7 @@ appear when you do.
 5. In **Other Cost**, add overheads, commission and similar charges. Your
    default cost heads are already there.
 
-The **costing sheet** at the bottom summarises it. **On a new style, click Save
-once first**: until then the sheet does not refresh from the Fabric and Trims
-grids. After that it updates as you type. Fill in, or remove, any blank row
-before relying on the totals.
+As you type, the **costing sheet** at the bottom updates:
 
 | Line | Meaning |
 |---|---|
@@ -211,11 +207,11 @@ where the money goes.
 | **Techpack** | Attaching the buyer's tech pack files. |
 | **Marker** | Design images and marker details (width, efficiency). |
 | **SMV / Production Cost** | Sewing minutes per production category. |
-| **Value Addition / T&A** | Embroidery, printing or dyeing, and the time-and-action plan. |
+| **Value Addition** | Embroidery, printing or dyeing: which fabric, where, and the artwork. |
 | **Logistics & Incentive Cost** | Export incentives. |
 | **Instructions** | Notes from the buyer. |
 | **Sales Price Markup** | Enter a starting **Markup** % and an **Increment By** %: the table shows the price at five margin levels. |
-| **Lab Test** | The lab tests this buyer requires. |
+| **Lab Test** | The lab tests each material needs. A row appears for every fabric and trim on the style: choose its **Lab Testing Template**, then press **View** to see the tests. A material's row goes when you remove the material. |
 
 ### Save
 
@@ -263,7 +259,7 @@ format:
 | Format | Shows | For |
 |---|---|---|
 | **Buyer Cost Sheet** | The buyer's figures only. Fabric and trim amounts print as zero for now, because the buyer columns cannot be entered on the form. | Sending to the buyer, once that is resolved. |
-| **Style Costing Sheet** | Your own costs. | Internal use. Do not send this one out. |
+| **Style Costing Sheet** | Your own costs, and the lab tests required for each material that has a template. | Internal use. Do not send this one out. |
 
 **Make a quotation.** Create an ERPNext **Quotation** for the buyer and add your
 styles in the **Styles** table. In this app a quotation lists styles, not items.
@@ -322,6 +318,31 @@ and charts of styles by buyer, season and merchandiser.
 
 ---
 
+## 7. Operation Bulletin (for production planning)
+
+An Operation Bulletin lists a style's sewing-floor operations, section by
+section (for example Cutting, Sewing, Finishing, Packing). The sections are your
+**Production Categories**.
+
+**Before you start:** add your kinds of machine under **Workstation Type** and
+your operations under **Operation**. Both are standard ERPNext lists, and ERPNext
+lets only manufacturing users open them: give whoever fills in bulletins the
+**Style Production Planner** role profile.
+
+1. Create an **Operation Bulletin**, name it and choose the **Style No**.
+2. Press **+ Add Operation** on a section for each operation. Choose the
+   **Operation** and **Workstation Type**, and enter **SSV (Sec)**: the SMV and
+   targets fill in. Enter machines and manpower. **Delete** removes a row.
+3. **Update Table** adds, removes or reorders whole sections. Removing a section
+   removes its operations.
+4. **Save**. The printer icon offers the **Operation Bulletin Sheet**.
+
+To bring the figures into the style, open its **SMV / Production Cost** tab and
+press **Sync SMV**. It copies each section's total SMV and machine count from the
+style's most recently changed bulletin, replacing the rows there.
+
+---
+
 ## Common problems
 
 **The fabric (or trims) list is empty when I add a row.**
@@ -329,10 +350,9 @@ No Item Group is listed for that type, or the item is in a group that is not
 under a listed one. See
 [Step 2](#step-2--tell-the-app-where-your-fabric-trims-and-finished-goods-are).
 
-**The Merchandiser list is empty.**
+**The Merchandiser Code list is empty.**
 It lists Employees in a Department named "Merchandising". Create that
-department and put your merchandisers in it. (The separate *Merchandiser*
-master under Masters is not what this field uses.)
+department and put your merchandisers in it.
 
 **I cannot submit or approve a style.**
 Only a Costing Manager can. Ask one, or ask your administrator for the *Style

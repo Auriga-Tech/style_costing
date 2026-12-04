@@ -11,3 +11,13 @@
 	align-items: center;
 	padding-left: var(--padding-md);
 }
+
+/* Operation Bulletin. Section rows are locked against editing, but their
+   "Add Operation" button still has to take a click. */
+.frappe-control[data-fieldname="operation_bulletin_table"] .act-btn {
+	pointer-events: auto;
+}
+
+.ob-sections tr {
+	cursor: move;
+}

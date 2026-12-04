@@ -109,9 +109,6 @@
   "value_addition_tab",
   "value_addition_details",
   "value_addition",
-  "time_and_action_details",
-  "time_and_action",
-  "activity_table",
   "logistics_tab",
   "logistics_details",
   "incentive_cost",
@@ -126,6 +123,7 @@
   "lab_test_tab",
   "lab_test_template_details",
   "template_table",
+  "lab_tests_preview",
   "workflow_state"
  ],
  "fields": [
@@ -501,7 +499,7 @@
   {
    "fieldname": "value_addition_tab",
    "fieldtype": "Tab Break",
-   "label": "Value Addition / T&A"
+   "label": "Value Addition"
   },
   {
    "fieldname": "value_addition_details",
@@ -597,27 +595,10 @@
    "options": "Incentive Cost"
   },
   {
-   "fieldname": "time_and_action_details",
-   "fieldtype": "Section Break",
-   "label": "Time and Action Details"
-  },
-  {
    "fieldname": "customer",
    "fieldtype": "Link",
    "label": "Buyer",
    "options": "Customer"
-  },
-  {
-   "fieldname": "time_and_action",
-   "fieldtype": "Link",
-   "label": "Time and Action",
-   "options": "Time and action"
-  },
-  {
-   "fieldname": "activity_table",
-   "fieldtype": "Table",
-   "label": "Activity Table",
-   "options": "Time and action table"
   },
   {
    "fieldname": "logistics_tab",
@@ -734,6 +715,11 @@
    "options": "Style Lab Template"
   },
   {
+   "fieldname": "lab_tests_preview",
+   "fieldtype": "HTML",
+   "label": "Lab Tests Preview"
+  },
+  {
    "fieldname": "company",
    "fieldtype": "Link",
    "in_standard_filter": 1,
@@ -807,7 +793,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-04 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",

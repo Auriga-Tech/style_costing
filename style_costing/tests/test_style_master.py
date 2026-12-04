@@ -310,6 +310,23 @@ class TestStyleMaster(IntegrationTestCase):
 		with self.set_user(outsider):
 			self.assertFalse(setup.has_app_permission())
 
+	def test_time_and_action_is_left_to_a_planning_app(self):
+		self.assertFalse(frappe.db.exists("DocType", "Time and action"))
+		meta = frappe.get_meta("Style Master")
+		for fieldname in ("time_and_action", "activity_table"):
+			self.assertFalse(meta.has_field(fieldname), fieldname)
+
+	def test_merchandiser_is_a_role_and_no_longer_a_master(self):
+		self.assertFalse(frappe.db.exists("DocType", "Merchandiser"))
+		self.assertTrue(frappe.db.exists("Role", "Merchandiser"))
+
+	def test_demo_removal_skips_records_of_a_dropped_doctype(self):
+		self.addCleanup(frappe.db.set_single_value, "Style Costing Settings", "demo_records", None)
+		frappe.db.set_single_value(
+			"Style Costing Settings", "demo_records", '[["Merchandiser", "Demo Merchandiser 1"]]'
+		)
+		self.assertEqual(demo.remove(), [])
+
 	# --- roles ------------------------------------------------------------
 	def test_roles_and_change_tracking(self):
 		meta = frappe.get_meta("Style Master")
@@ -371,9 +388,8 @@ class TestStyleMaster(IntegrationTestCase):
 	def test_demo_data_installs_and_removes_cleanly(self):
 		if frappe.db.get_single_value("Style Costing Settings", "demo_records") not in (None, "", "[]"):
 			self.skipTest("demo data is installed on this site")
-		self.assertEqual(demo.install(), 10)
+		self.assertEqual(demo.install(), 7)
 		self.assertTrue(frappe.db.exists("Item", {"item_name": "Demo Mens Shirt"}))
-		self.assertTrue(frappe.db.exists("Merchandiser", "Demo Merchandiser 1"))
 		fabric = "DEMO-FABRIC-POPLIN"
 		self.assertTrue(frappe.db.exists("Item", fabric))
 		self.assertEqual(item_types.get_item_type("Demo Fabric"), "Fabric")
@@ -383,7 +399,6 @@ class TestStyleMaster(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Item", fabric))
 		self.assertFalse(frappe.db.exists("Item Group", "Demo Fabric"))
 		self.assertIsNone(item_types.get_item_type("Demo Fabric"))
-		self.assertFalse(frappe.db.exists("Merchandiser", "Demo Merchandiser 1"))
 
 	# --- style and item ---------------------------------------------------
 	def test_style_is_named_after_its_item_and_takes_its_group(self):
@@ -434,6 +449,74 @@ class TestStyleMaster(IntegrationTestCase):
 		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
 		self.assertNotIn("no such element", html)
 		self.assertIn("SMC Test Shirt", html)
+
+	# --- lab testing ------------------------------------------------------
+	def test_lab_test_rows_open_their_tests(self):
+		field = frappe.get_meta("Style Lab Template").get_field("view_lab_data")
+		self.assertEqual(field.fieldtype, "Button")
+		self.assertEqual(frappe.get_meta("Style Master").get_field("lab_tests_preview").fieldtype, "HTML")
+
+	def test_costing_sheet_lists_the_required_lab_tests(self):
+		category = _mk("Lab Testing Category", lab_testing_category_name="SMC Physical")
+		tests = [
+			_mk("Lab Tests", lab_test_name=name, lab_testing_category=category)
+			for name in ("SMC Shrinkage", "SMC Colour Fastness")
+		]
+		template = _mk(
+			"Lab Testing Template",
+			template_name="SMC Fabric Tests",
+			lab_test_table=[{"lab_test": name} for name in tests],
+		)
+		style = self._build("Style Master")
+		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
+		self.assertNotIn("Lab Tests Required", html)
+
+		style.append(
+			"template_table",
+			{"code": self.fabric_item, "item_type": "Fabric", "lab_testing_template": template},
+		)
+		# a material with no template chosen is left off the sheet
+		style.append("template_table", {"code": "SMC-NO-TEMPLATE", "item_type": "Trims"})
+		style.save()
+		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
+		section = html.split("Lab Tests Required", 1)[1]
+		self.assertIn("SMC Shrinkage,", section)
+		self.assertIn("SMC Colour Fastness", section)
+		self.assertNotIn("SMC-NO-TEMPLATE", section)
+
+	# --- operation bulletin -----------------------------------------------
+	def test_operation_bulletin_uses_erpnext_workstation_types(self):
+		self.assertFalse(frappe.db.exists("DocType", "Machine Type"))
+		self.assertTrue(frappe.db.exists("DocType", "Workstation Type"))
+
+	def test_operation_bulletin_sheet_prints_the_saved_rows(self):
+		numbers = {"ssv": 45, "smv": "0.75", "no_of_machines": 2, "allocated_manpower": 3}
+		rows = [
+			{"category": "SMC Sewing", "parent": "SMC Sewing", "lock_row": 1},
+			{
+				"category": "SMC Side Seam",
+				"parent": "SMC Sewing",
+				"lock_row": 0,
+				"workstation_type": "SMC Overlock",
+				"oper_grade": "<b>A</b>",
+				**numbers,
+			},
+			# an operation nobody filled in is left off the sheet
+			{"category": " ", "parent": "SMC Sewing", "lock_row": 0, "workstation_type": "SMC Unused"},
+			{"category": "Total", "parent": "SMC Sewing", "lock_row": 1, **numbers},
+		]
+		doc = frappe.get_doc(
+			{
+				"doctype": "Operation Bulletin",
+				"operation_bulletin_name": "SMC-OB-1",
+				"operation_bulletin_data": json.dumps(rows),
+			}
+		).insert()
+		html = frappe.get_print("Operation Bulletin", doc.name, print_format="Operation Bulletin Sheet")
+		for expected in ("SMC Sewing", "SMC Side Seam", "SMC Overlock", "0.75"):
+			self.assertIn(expected, html)
+		self.assertNotIn("SMC Unused", html)
+		self.assertNotIn("<b>A</b>", html)
 
 	# --- reports ----------------------------------------------------------
 	def test_style_costing_summary_report(self):

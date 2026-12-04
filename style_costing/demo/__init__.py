@@ -63,7 +63,9 @@ def remove():
 	_unlist_item_groups()
 	kept = []
 	for doctype, name in reversed(_installed()):
-		if not frappe.db.exists(doctype, name):
+		# skip what is already gone, including records of a DocType the app
+		# has since dropped
+		if not frappe.db.exists("DocType", doctype) or not frappe.db.exists(doctype, name):
 			continue
 		try:
 			frappe.delete_doc(doctype, name)

@@ -61,6 +61,7 @@ style_costing.style_form = {
         cur_frm.fields_dict["trims_process_route_table"].grid.grid_buttons.find('.btn-custom').removeClass('btn-default').addClass('btn-primary');
 
 		cur_frm.fields_dict['template_table'].grid.grid_buttons.hide(); // lab template table hide add or delete button
+		showLabTests(frm, null); // the list belongs to the style shown before
 		setupTrimProcessRoute(frm);
 		frm.getCostingTable(frm);
 		hideTechpackEdit(frm);
@@ -71,7 +72,7 @@ style_costing.style_form = {
 			}
 		}
 
-		cur_frm.fields_dict["smv_table"].grid.add_custom_button(__('Sync SMV Price'), 
+		cur_frm.fields_dict["smv_table"].grid.add_custom_button(__('Sync SMV'), 
 			function(frm) {
 				cur_frm.trigger('syncSmvPrice');
         });
@@ -94,14 +95,19 @@ style_costing.style_form = {
         }
         let htmlTableData = frm.datatable[frm.setuptablename].datamanager.data;
         let doctable = frm.html_datatable_arr[frm.setuptablename]['table'];
-        if(typeof frm.is_new() == 'undefined'){    
-            frm.doc[doctable] = [];    
-        }
+        // Rebuild the child table from the grid. The grid's rows can be plain
+        // objects (a row just added), which clear_table cannot take, so drop
+        // the old list first. htmlTableData still holds the grid's own rows.
+        frm.doc[doctable] = [];
         frm.clear_table(doctable);
         htmlTableData.forEach(function(eh){
             let row = frm.add_child(doctable, eh);
         });
         frm.refresh_field(doctable);
+
+        if(doctable == 'fabric_table' || doctable == 'trims_table'){
+            syncLabTemplateRows(frm);
+        }
 
         if(frm.executeCosting > 0){
             frm.getCostingTable(frm);
@@ -747,24 +753,23 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
                         }
                         frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
                       });
-                      
-
-                      add_row_lab_template(row_data,cell.column.id == 'fabric_name' ? 'Fabric' : 'Trims');
-                      
                 }
                 if(cell.column.id == 'fabric_type' || cell.column.id == 'trims_type'){
                     frm.process_route_settings = 1; // set this settings to 1 when load process route table once.
                 }
-                const update_qty_columns = ['garment_qty','trims_qty','consumption','purchase_extra','production_extra','garment_wastage','trims_wastage','sample_qty'];                
-                if(update_qty_columns.indexOf(cell.column.id) !== -1){
+                const update_qty_columns = ['garment_qty','trims_qty','consumption','consumption_buyer','purchase_extra','production_extra','garment_wastage','trims_wastage','sample_qty'];
+                const qty_changed = update_qty_columns.indexOf(cell.column.id) !== -1;
+                if(qty_changed){
                     if(frm.setuptablename == 'fabric')
                         frm.calulateFabricTableTotalRowQty(row_data);
                     if(frm.setuptablename == 'trims')
                         frm.calulateTrimsTableTotalRowQty(row_data);
                 }
 
-                const update_price_columns = ['rate_our','rate_buyer','insurance_amt','freight_based_on','freight_with_gst','import_duty','handling_charges','gst_percent'];
-                if(update_price_columns.indexOf(cell.column.id) !== -1){
+                // the amount also follows the quantity, pieces per garment (trims)
+                // and the source, which decides whether import charges apply
+                const update_price_columns = ['rate_our','rate_buyer','insurance_amt','freight_based_on','freight_with_gst','import_duty','handling_charges','gst_percent','per_garment','fabric_type','trims_type'];
+                if(qty_changed || update_price_columns.indexOf(cell.column.id) !== -1){
                     if(frm.setuptablename == 'fabric')
                         frm.calculateFabricTableTotalRow(row_data);
                     if(frm.setuptablename == 'trims')
@@ -824,21 +829,22 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
             frappe.confirm(
                 "Are you sure you want to delete this row?",
                 function () {
-                    let row_id = frm.datatable[dynamic_doctype_table].options.getCheckedRows();
-                    // console.log(row_id);
-                    for(let i=0;i<row_id.length;i++){
-                        frm.datatable[dynamic_doctype_table].rowmanager.checkRow(row_id[i],0);
-                    frm.datatable[dynamic_doctype_table].datamanager.data.splice(
-                        
-                        row_id[i],
-                        1
-                        );                        
-                        frm.datatable[dynamic_doctype_table].refresh(frm.datatable[dynamic_doctype_table].datamanager.data);
-                    }
-                    
+                    let datatable = frm.datatable[dynamic_doctype_table];
+                    // last row first, so removing one does not shift the next
+                    datatable.options.getCheckedRows().sort((a, b) => b - a).forEach(function(row_id){
+                        datatable.rowmanager.checkRow(row_id, 0);
+                        datatable.datamanager.data.splice(row_id, 1);
+                    });
+                    datatable.refresh(datatable.datamanager.data);
                     frm.setup_action_buttons(dynamic_doctype_table);
-                    // frm.dirty();
-                    frm.datatable[dynamic_doctype_table].refresh(frm.datatable[dynamic_doctype_table].datamanager.data);
+
+                    // carry the deletion into the document and the costing sheet
+                    if(frm.html_datatable_arr[dynamic_doctype_table]){
+                        frm.setuptablename = dynamic_doctype_table;
+                        frm.executeCosting = 1;
+                        frm.trigger('updateCoreTable');
+                    }
+                    frm.dirty();
                 },
                 function () {
                     frm.setup_action_buttons(dynamic_doctype_table);
@@ -846,6 +852,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
                 }
               );
         }
+
         frm.addRow = function(frm, table_name){
             
             let blank_obj = {};
@@ -1066,13 +1073,13 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			// }
 			cur_frm.refresh_field('costing_table');
 			var total_cost_percent = 0;
-			var total_final_cost = parseFloat($($($('#fixed-table tbody').find('tr')[6]).find('td')[2]).find('div').text().replace(',',''));
+			var total_final_cost = flt($($($('#fixed-table tbody').find('tr')[6]).find('td')[2]).find('div').text());
 			frm.doc.cost_price_our = !isNaN(total_final_cost) ? total_final_cost : 0;
 			frm.refresh_field('cost_price_our');
 			$('#fixed-table tbody').find('tr').each(function(index, val){
 				if(index < 6){
 					let calculate_cost_percent = 0;
-					let elem_cost = parseFloat($($(val).find('td')[2]).find('div').text());
+					let elem_cost = flt($($(val).find('td')[2]).find('div').text());
 					calculate_cost_percent = ((elem_cost/total_final_cost)*100);
 					if(!isNaN(calculate_cost_percent))
 						calculate_cost_percent = frm.roundDecimal(calculate_cost_percent,2)
@@ -1226,6 +1233,23 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 				}
 				frm.marker_shown = row.name;
 				loadMarkerView(frm, row);
+			},
+		  });
+		  style_costing.on_child('Style Lab Template',{
+			// View lists that row's tests; pressing it again closes the list.
+			view_lab_data:function(frm, cdt, cdn){
+				let row = locals[cdt][cdn];
+				if(!row.lab_testing_template){
+					frappe.show_alert({message: __('Choose a Lab Testing Template first.'), indicator: 'orange'});
+					return;
+				}
+				showLabTests(frm, frm.lab_tests_shown === row.name ? null : row);
+			},
+			lab_testing_template:function(frm, cdt, cdn){
+				let row = locals[cdt][cdn];
+				if(frm.lab_tests_shown === row.name){
+					showLabTests(frm, row.lab_testing_template ? row : null);
+				}
 			},
 		  });
 		  style_costing.on_child('Techpack Table',{
@@ -1403,6 +1427,9 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 					let row = locals[cdt][cdn];
 					frm.trigger('loadComponentSelectOptions');					
 				},
+				manufacturing_cost_remove:function(frm){
+					frm.getCostingTable(frm);
+				},
 				manufacturing_cost_add:function(frm){
 					frm.trigger('loadComponentSelectOptions');
 				},
@@ -1471,6 +1498,9 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 				let row = locals[cdt][cdn];
 				frm.trigger('loadComponentSelectOptions');				
 			},
+			other_cost_remove:function(frm){
+				frm.getCostingTable(frm);
+			},
 			other_cost_add:function(frm){
 				frm.trigger('loadComponentSelectOptions');
 			},
@@ -1494,6 +1524,9 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			}
 		});
 		style_costing.on_child('Incentive Cost', {
+			incentive_cost_remove:function(frm){
+				frm.getCostingTable(frm);
+			},
 			percent:function(frm, cdt, cdn){
 				let row = locals[cdt][cdn];
 				row.amount = frm.doc.sales_price_target*row.percent/100;
@@ -1631,20 +1664,6 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 	// techpack:function(frm){
 	// 	loadTechpack(frm);	
 	// },
-	time_and_action:function(frm){
-		if(frm.doc.time_and_action && frm.is_new()){
-			frappe.call({
-				method:"style_costing.style_costing.doctype.time_and_action.time_and_action.getTableData",
-				args: {
-					"time_and_action":frm.doc.time_and_action
-				},
-				callback:function(r){
-					if(r.message)
-						set_timeaction_data(frm, r.message);
-				}
-			});
-		}
-	},
 	// production_process:function(frm){
 	// 	frappe.db.get_doc('Production Process', frm.doc.production_process).then(doc=>{
 	// 		frm.set_value('process_description',doc.process_description);
@@ -1757,38 +1776,40 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			}
 		});
 	},
+	// Copies each section's total SMV and machine count from the style's
+	// Operation Bulletin into the SMV table.
 	syncSmvPrice:function(frm){
-		if(typeof frm.is_new() !== 'undefined' && frm.is_new() !== 'undefined'){
-			frappe.msgprint("Please save the style master first.");
+		if(frm.is_new()){
+			frappe.msgprint(__("Please save the style master first."));
+			return;
 		}
-		else{
-			
-			frappe.db.get_doc('Operation Bulletin',null, {"style_no":frm.docname}).then(doc=>{
-				// console.log(doc);
-				if(doc.operation_bulletin_data !== ''){
-					// frm.get_field('smv_table').grid.grid_buttons.css({'visibility':'hidden'});
-					frm.clear_table('smv_table')
-					let operation_bulletin_data_arr = JSON.parse(doc.operation_bulletin_data);
-					operation_bulletin_data_arr.forEach(function(val,index){
-						if(val.category == 'Total'){						
-							let row = frm.add_child('smv_table', {
-								process_name:val.parent,
-								smv_cost:val.smv,
-								no_of_machines:val.no_of_machines
-							});
-						}
-					});
-
-					// frm.fields_dict.smv_table.grid.wrapper.find('.grid-body').find('.btn-open-row').css({'visibility':'hidden'});							
-					frm.refresh_field('smv_table');
-				}
-			}).catch(err=>{
-				console.log("OB not found error.");
-				console.log(err);
-				// console.log(typeof err);
-				// frappe.msgprint("Operation Bulletin link not found with this style master.");
-			});					
-		}		
+		frappe.db.get_list('Operation Bulletin', {
+			fields: ['name', 'operation_bulletin_data'],
+			filters: {style_no: frm.docname},
+			order_by: 'modified desc',
+			limit: 1,
+		}).then(([bulletin]) => {
+			if(!bulletin){
+				frappe.msgprint(__("There is no Operation Bulletin for this style yet. Create one and choose this style in its Style No."));
+				return;
+			}
+			const totals = JSON.parse(bulletin.operation_bulletin_data || '[]').filter((row) => row.category == 'Total');
+			if(!totals.length){
+				frappe.msgprint(__("Operation Bulletin {0} has no operations to copy. The SMV table is unchanged.", [bulletin.name]));
+				return;
+			}
+			frm.clear_table('smv_table');
+			totals.forEach((row) => {
+				frm.add_child('smv_table', {
+					process_name: row.parent,
+					smv_cost: row.smv,
+					no_of_machines: row.no_of_machines
+				});
+			});
+			frm.refresh_field('smv_table');
+			frm.dirty();
+			frappe.show_alert({message: __("SMV copied from {0}", [bulletin.name]), indicator: 'green'});
+		});
 	},
 	loadPanelSelectOptions:function(frm){
 		let table_arr = ['fabric_table','trims_table'];
@@ -2244,12 +2265,12 @@ function calculateTotalcost(frm){
 	if(typeof frm.doc.fabric_table !== 'undefined' && frm.doc.fabric_table !== 'undefined'){
 		frm.doc.fabric_table.forEach(function(cst){
 			if(cst.fabric_type == "Import"){
-				cost.fb_cost_our_import += cst.per_piece_value;
-				cost.fb_cost_buyer_import += cst.per_piece_value_buyer;
+				cost.fb_cost_our_import += flt(cst.per_piece_value);
+				cost.fb_cost_buyer_import += flt(cst.per_piece_value_buyer);
 			}
 			else{
-				cost.fb_cost_our_local += cst.per_piece_value;
-				cost.fb_cost_buyer_local += cst.per_piece_value_buyer;
+				cost.fb_cost_our_local += flt(cst.per_piece_value);
+				cost.fb_cost_buyer_local += flt(cst.per_piece_value_buyer);
 			}			
 		});
 		all_total_our += (cost.fb_cost_our_local + cost.fb_cost_our_import);
@@ -2273,12 +2294,12 @@ function calculateTotalcost(frm){
 	if(typeof frm.doc.trims_table !== 'undefined' && frm.doc.trims_table !== 'undefined'){
 		frm.doc.trims_table.forEach(function(cst){
 			if(cst.trims_type == "Import"){				
-				cost.tr_cost_our_import += cst.per_piece_value;
-				cost.tr_cost_buyer_import += cst.per_piece_value_buyer;
+				cost.tr_cost_our_import += flt(cst.per_piece_value);
+				cost.tr_cost_buyer_import += flt(cst.per_piece_value_buyer);
 			}
 			else{
-				cost.tr_cost_our_local += cst.per_piece_value;
-				cost.tr_cost_buyer_local += cst.per_piece_value_buyer;
+				cost.tr_cost_our_local += flt(cst.per_piece_value);
+				cost.tr_cost_buyer_local += flt(cst.per_piece_value_buyer);
 			}			
 		});
 		all_total_our += (cost.tr_cost_our_local + cost.tr_cost_our_import);
@@ -2301,8 +2322,8 @@ function calculateTotalcost(frm){
 
 	if(typeof frm.doc.manufacturing_cost !== 'undefined' && frm.doc.manufacturing_cost !== 'undefined'){
 		frm.doc.manufacturing_cost.forEach(function(cst){
-			cost.mf_cost_our += cst.amount_our;
-			cost.mf_cost_buyer += cst.amount_buyer;
+			cost.mf_cost_our += flt(cst.amount_our);
+			cost.mf_cost_buyer += flt(cst.amount_buyer);
 		});
 		all_total_our += cost.mf_cost_our;
 		all_total_buyer += cost.mf_cost_buyer;
@@ -2319,8 +2340,8 @@ function calculateTotalcost(frm){
 	
 	if(typeof frm.doc.other_cost !== 'undefined' && frm.doc.other_cost !== 'undefined'){
 		frm.doc.other_cost.forEach(function(cst){
-			cost.ot_cost_our += cst.rate_our;
-			cost.ot_cost_buyer += cst.rate_buyer;
+			cost.ot_cost_our += flt(cst.rate_our);
+			cost.ot_cost_buyer += flt(cst.rate_buyer);
 		});
 		all_total_our += cost.ot_cost_our;
 		all_total_buyer += cost.ot_cost_buyer;
@@ -2372,7 +2393,7 @@ function calculateTotalcost(frm){
 		// Incentive
 		if(typeof frm.doc.incentive_cost !== 'undefined' && frm.doc.incentive_cost !== 'undefined'){
 			frm.doc.incentive_cost.forEach(function(cst){
-				cost.incentive_total += cst.amount;
+				cost.incentive_total += flt(cst.amount);
 			});
 			
 		}
@@ -2401,26 +2422,6 @@ function calculateTotalcost(frm){
 	// return cost;
 }
 
-function set_timeaction_data(frm, actiondata){
-    if(actiondata.time_and_action){
-	  frm.get_field('activity_table').grid.grid_buttons.css({'visibility':'hidden'});
-      frm.clear_table('activity_table')
-      actiondata.time_and_action.forEach(function(eh){
-        let row = frm.add_child('activity_table', {
-			activity:eh.activity,
-			required_days:eh.required_days,
-          	department:eh.department
-        })
-      });
-
-	  
-	  frm.fields_dict.activity_table.grid.wrapper.find('.grid-body').find('.btn-open-row').css({'visibility':'hidden'});
-	//   console.log(frm.fields_dict.activity_table.grid.wrapper.find('.grid-body').find('.btn-open-row'));
-      frm.refresh_field('activity_table');
-    }
-  }
-
-  
 function  update_sales_price_target_dependencies(frm){
 	// Update incentives
 	frm.get_field("incentive_cost").grid.grid_rows.forEach(function(inc){
@@ -2509,7 +2510,7 @@ function update_markup_table(frm){
 		for(let datakey in cost_data){
 			if(cost_data[datakey]['cost_head'] == 'Total Cost(A)'){
 				buyer_price = cost_data[datakey]['cost_our']; // cost_buyer
-				buyer_price = parseFloat($(buyer_price).text().replace(',',''));
+				buyer_price = flt($(buyer_price).text());
 			}
 		}
 	
@@ -2615,14 +2616,58 @@ function hideTechpackEdit(frm){
 }
 
 
-function add_row_lab_template(rowData,dataType){
-	// console.log(rowData);
-	if(typeof rowData !== 'undefined' && rowData !== ''){
-		let row = cur_frm.add_child('template_table', {
-			code:(dataType == 'Fabric' ? rowData['fabric_name'] : rowData['trim_name']),
-			item_type:dataType
-			// lab_testing_template:eh.department
-		})
-		cur_frm.refresh_field('template_table');
-	}
+// The Lab Test tab holds one row for each fabric and trim on the style. A row
+// keeps its chosen template for as long as its material stays on the style.
+function syncLabTemplateRows(frm){
+	const key = (item_type, code) => JSON.stringify([item_type, code]);
+	const materials = new Map();
+	[['Fabric', 'fabric_table', 'fabric_name'], ['Trims', 'trims_table', 'trim_name']].forEach(([item_type, table, field]) => {
+		(frm.doc[table] || []).forEach((row) => {
+			if(row[field]) materials.set(key(item_type, row[field]), {item_type: item_type, code: row[field]});
+		});
+	});
+
+	const current = frm.doc.template_table || [];
+	const kept = new Map();
+	current.forEach((row) => {
+		const k = key(row.item_type, row.code);
+		// of two rows for one material, keep the one with a template chosen
+		if(materials.has(k) && (!kept.has(k) || !kept.get(k).lab_testing_template)) kept.set(k, row);
+	});
+	const rows = current.filter((row) => kept.get(key(row.item_type, row.code)) === row);
+	const added = [...materials.keys()].filter((k) => !kept.has(k));
+	if(rows.length === current.length && !added.length) return;
+
+	current.filter((row) => !rows.includes(row)).forEach((row) => {
+		if(frm.lab_tests_shown === row.name) showLabTests(frm, null);
+		frappe.model.clear_doc(row.doctype, row.name);
+	});
+	rows.forEach((row, i) => { row.idx = i + 1; });
+	frm.doc.template_table = rows;
+	added.forEach((k) => frm.add_child('template_table', materials.get(k)));
+	frm.refresh_field('template_table');
+}
+
+// Lists the tests of the row's Lab Testing Template below the Lab Test table;
+// without a row it clears the list.
+function showLabTests(frm, row){
+	const wrapper = frm.get_field('lab_tests_preview').$wrapper;
+	wrapper.empty();
+	frm.lab_tests_shown = row ? row.name : null;
+	if(!row) return;
+
+	frappe.db.get_doc('Lab Testing Template', row.lab_testing_template).then((template) => {
+		// the list may have been closed or moved to another row meanwhile
+		if(frm.lab_tests_shown !== row.name) return;
+		const cell = (tag, value) => `<${tag}>${frappe.utils.escape_html(value || '')}</${tag}>`;
+		const line = (tag, values) => `<tr>${values.map((value) => cell(tag, value)).join('')}</tr>`;
+		const tests = template.lab_test_table || [];
+		const body = tests.length
+			? `<table class="table table-bordered">
+					<thead>${line('th', [__('Lab Test'), __('Type'), __('Category')])}</thead>
+					<tbody>${tests.map((t) => line('td', [t.lab_test, t.lab_testing_type, t.lab_testing_category])).join('')}</tbody>
+				</table>`
+			: `<p class="text-muted">${__('This template lists no tests.')}</p>`;
+		wrapper.empty().append(`<h5>${frappe.utils.escape_html(`${row.code} — ${template.name}`)}</h5>${body}`);
+	});
 }

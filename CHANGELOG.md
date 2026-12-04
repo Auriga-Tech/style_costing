@@ -4,7 +4,46 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Added
+- A **View** button on each Lab Test row lists the tests of its template. It
+  replaces a checkbox that did nothing.
+- The Style Costing Sheet lists the lab tests required for each material.
+- An **Operation Bulletin Sheet** print format.
+- Operation Bulletin sections have an **Add Operation** button, and operations a
+  **Delete** button, in place of the gear menu.
+
+### Changed
+- Operation Bulletin uses ERPNext's **Workstation Type** instead of the app's
+  own Machine Type master.
+- *Sync SMV Price* is now **Sync SMV** (it copies minutes). It says why when
+  there is nothing to copy, and leaves the SMV table as it is.
+
+### Removed
+- **The Machine Type master**, replaced by ERPNext's Workstation Type.
+- **Time and Action** — the template document, its activity table and the two
+  fields on Style Master. It was a static checklist with no dates, owners or
+  progress; use a Time & Action planning app, which works from the confirmed
+  order. The tab is now **Value Addition**.
+- **The Merchandiser master** — nothing linked to it; a style's merchandiser is
+  an Employee. The Merchandiser *role* is unchanged.
+
 ### Fixed
+- Lab Test rows follow the style's materials: picking one again no longer adds a
+  duplicate, and removing or changing a material removes its row.
+- Operation Bulletin: Delete did nothing; *Update Table* emptied the table if
+  applied without changing a tick; rows could stay locked after adding one; its
+  dialog restyled the whole page.
+- Operator Grade linked to a master that exists only with the HR app. It is now
+  plain text.
+- Cost totals no longer join as text when a grid has a blank row (45 + 10 showed
+  as 4,510).
+- The costing sheet refreshes on a new style, and after removing manufacturing,
+  other cost or incentive rows.
+- Changing consumption, pieces per garment or the source now recalculates the
+  row's amount, not just its quantity.
+- Deleting fabric or trim rows removes them from the style, not only from the
+  grid, and deleting several removes the ones ticked.
+- "% of cost" is right for figures of 1,000 and more.
 - On Frappe 16.62 and later a fresh install had no curated sidebar: the app now
   ships a `Sidebar` record. The older files stay for sites still on the icon grid.
 - A Quotation of styles could not be saved: ERPNext's blank row in the hidden

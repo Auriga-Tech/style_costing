@@ -9,7 +9,7 @@ no place to build that quote. This app adds it.
 
 | You get | |
 |---|---|
-| **Style Master** | One document per style: buyer and style details, tech pack, fabric and trims, process routes, marker, SMV, value addition, time and action, lab tests |
+| **Style Master** | One document per style: buyer and style details, tech pack, fabric and trims, process routes, marker, SMV, value addition, lab tests |
 | **Costing sheet** | Per-piece cost built up from fabric, trims, manufacturing and other costs, against a sales price target, with a five-step markup ladder |
 | **Buyer view** | Company cost and buyer cost side by side on every row, and a *Buyer Cost Sheet* print that shows the buyer's side only |
 | **Approval** | An optional Draft → Costed → Approved → Quoted workflow, with notifications |
@@ -47,7 +47,7 @@ Groups hold fabric, trims and finished goods.
 
 ## What the app adds
 
-**58 DocTypes.** Style Master is the only one most users open; it is
+**54 DocTypes.** Style Master is the only one most users open; it is
 submittable and carries 112 fields across 10 tabs. Around 25 are masters
 (seasons, segments, cost heads, lab tests, ...), one is the settings page, and
 the rest are the child tables behind Style Master's grids. Seven masters ship
@@ -78,8 +78,8 @@ has a submitted BOM is left alone.
 **Reports** — *Style Costing Summary*, *Fabric and Trim Consumption*,
 *BOM Costing Reconciliation* and *Style Order Tracking*. All read stored values.
 
-**Print formats** — *Style Costing Sheet* (internal) and *Buyer Cost Sheet*
-(buyer columns only). Known gap: the buyer columns of the Fabric and Trims grids
+**Print formats** — *Style Costing Sheet* (internal), *Buyer Cost Sheet*
+(buyer columns only) and *Operation Bulletin Sheet*. Known gap: the buyer columns of the Fabric and Trims grids
 are hidden on the form, so those amounts print as zero.
 
 **Desk app** — a "Style Costing" tile with its own sidebar (shown to the app's
@@ -128,7 +128,7 @@ style_costing/
 ├── demo/                           sample records, installed from the settings page
 └── style_costing/
     ├── custom/                     Customize Form exports (Item, Quotation, Sales Order)
-    ├── doctype/                    58 DocTypes
+    ├── doctype/                    54 DocTypes
     ├── report/                     4 script reports
     ├── print_format/               Style Costing Sheet, Buyer Cost Sheet
     ├── dashboard_chart/, number_card/
@@ -238,7 +238,7 @@ removed).
 bench --site <site> run-tests --app style_costing
 ```
 
-`tests/test_style_master.py` holds 40 integration tests: Item and Item Group
+`tests/test_style_master.py` holds 47 integration tests: Item and Item Group
 being left alone, the item-type listing, the Style Master lifecycle and tab structure, every whitelisted link
 query, process routes, the settings, roles, the approval workflow, BOM
 generation and reconciliation, the reports, the buyer print format, demo data

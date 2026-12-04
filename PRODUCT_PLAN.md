@@ -12,7 +12,7 @@ industry**.
 | Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
-| Scale | 58 DocTypes · 4 reports · 2 print formats · 3,745 lines client JS · 40 integration tests |
+| Scale | 54 DocTypes · 4 reports · 3 print formats · 3,745 lines client JS · 47 integration tests |
 | Target | Public release — any garment exporter or CMT manufacturer on ERPNext |
 
 ### Status at a glance — 2026-10-07
@@ -28,10 +28,17 @@ industry**.
 **Parked** means it changes costing arithmetic and waits for the product owner
 to test the module and ask for it. **Deferred** means the product owner has
 chosen to build it later: costing versions, the buyer role, the tech pack
-print format, variant-specific BOMs and all Operation Bulletin work.
+print format and variant-specific BOMs. Operation Bulletin was taken up on
+2026-12-04 (Workstation Type, row handling, print format); its arithmetic is
+**parked**.
 
 **Next:** the product owner tests the whole module on a clean site, then
 calculation changes are taken one at a time.
+
+---
+
+**Time and Action** was removed on 2026-12-04 (product owner): it was a static
+checklist, and planning belongs to a T&A app that works from the confirmed order.
 
 ---
 
@@ -61,7 +68,7 @@ valuation rates. It has no concept of:
 Buyer enquiry
     ↓
 Style Master ─── fabric + trims BOM, process routes, SMV, value addition,
-    │            time & action, lab tests  →  per-piece costing sheet
+    │            lab tests  →  per-piece costing sheet
     │                                          + sales price markup ladder
     ↓
 Quotation ─────── quotes styles, not items
@@ -108,11 +115,11 @@ The single core document. 110 fields, 10 tabs, submittable, amendable.
 | BOM | sales target, Fabric grid, Fabric Process Route, Trims grid, Trims Process Route, **costing sheet** |
 | Marker | front/back design images, marker table with efficiency and width |
 | SMV / Production Cost | SMV table per production category |
-| Value Addition / T&A | embroidery / print / dye activities, time & action critical path |
+| Value Addition | embroidery / print / dye activities |
 | Logistics & Incentive Cost | incentive cost rows |
 | Instructions | buyer instructions |
 | Sales Price Markup | five-row markup ladder |
-| Lab Test | buyer-specific lab test templates, auto-populated as materials are added |
+| Lab Test | one row per fabric and trim, kept in step with the BOM tab; a buyer-specific template per row, with its tests viewable and printed on the costing sheet |
 
 ### 2.2 The costing engine — specification
 
@@ -214,12 +221,12 @@ production, lab testing and planning. Seven ship with default data.
 
 | | Built | Missing |
 |---|---|---|
-| DocTypes | 58 | — |
-| Print formats | 2 | ⏭ tech pack and Operation Bulletin, both deferred (product owner, 2026-10-06) |
+| DocTypes | 54 | — |
+| Print formats | 3 | ⏭ tech pack, deferred (product owner, 2026-10-06) |
 | Reports | 4 | costing version comparison (deferred) |
 | Dashboard charts | 3 | margin trend, cost-head contribution |
 | Workflows | 1 (opt-in) | — |
-| Notifications | 2 (approval) | T&A milestones — the T&A rows hold days, not dates |
+| Notifications | 2 (approval) | — |
 | Roles | 3 + System Manager | Buyer (read-only) |
 | Settings single | ✅ Style Costing Settings | base currency, precision |
 | Migration patches | none, by decision | — |
@@ -322,7 +329,7 @@ and a product.
 | Reports | Dashboard | Automation |
 |---|---|---|
 | Style Costing Summary | Styles by buyer / season | Costing approval workflow |
-| Style-wise Margin Analysis | Average margin % trend | T&A milestone alerts |
+| Style-wise Margin Analysis | Average margin % trend | |
 | Fabric & Trim Consumption | Cost-head contribution | Lab test due notifications |
 | Buyer-wise Style Register | Styles by status | Auto-recost on rate change |
 | Costing Version Comparison | Quote-to-order conversion | Scheduled re-costing |
@@ -452,13 +459,14 @@ a single demo call.
 
 ### 8.1 Open findings in the costing code — to discuss
 
+**Fixed 2026-12-04**, at the product owner's request: the totals joining as
+text on a blank row; the sheet not refreshing on a new style; amounts not
+following a change of consumption, pieces per garment or source; deleted grid
+rows staying in the document; and "% of cost" misreading figures of 1,000 or
+more.
+
 Found by testing on 2026-12-03 and **not fixed**, pending the product owner:
 
-- On a new, unsaved style `updateCoreTable` throws (`clear_table` on rows that
-  are not child documents), so the costing sheet does not refresh from the
-  Fabric and Trims grids until the style has been saved.
-- A blank fabric or trim row turns the cost totals into text: `0 + ""` is then
-  concatenated, so 45 + 10 showed as 4,510.
 - The buyer columns on Fabric and Trims are `hidden`, so buyer material figures
   cannot be entered and the Buyer Cost Sheet prints them as zero.
 - A submitted style opens marked "Not Saved", because the form writes into it

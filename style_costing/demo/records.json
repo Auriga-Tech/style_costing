@@ -1,7 +1,4 @@
 [
- {"doctype": "Merchandiser", "name1": "Demo Merchandiser 1"},
- {"doctype": "Merchandiser", "name1": "Demo Merchandiser 2"},
- {"doctype": "Merchandiser", "name1": "Demo Merchandiser 3"},
  {"doctype": "Item Group", "item_group_name": "Demo Fabric"},
  {"doctype": "Item Group", "item_group_name": "Demo Trims"},
  {"doctype": "Item Group", "item_group_name": "Demo Finished Goods"},
