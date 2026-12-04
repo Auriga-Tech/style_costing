@@ -26,6 +26,7 @@ from style_costing.style_costing.report.style_order_tracking.style_order_trackin
 from style_costing.style_costing.report.style_costing_summary.style_costing_summary import (
 	execute as costing_summary,
 )
+from style_costing.style_costing.page.style_costing_dashboard import style_costing_dashboard as dashboard
 from style_costing.style_costing.doctype.style_costing_settings.style_costing_settings import (
 	get_style_defaults,
 )
@@ -569,6 +570,82 @@ class TestStyleMaster(IntegrationTestCase):
 			self.assertEqual((field.hidden, field.in_list_view), (0, 1), doctype)
 		self.assertEqual(frappe.get_meta("Item").get_field("construction").label, "Knit Construction")
 		self.assertEqual(frappe.get_meta("Item").get_field("weave_structure").label, "Weave (Woven)")
+
+	# --- dashboard --------------------------------------------------------
+	def _dashboard_styles(self):
+		"""Four styles of one buyer: moderate, low, loss and not costed."""
+		buyer = _mk("Customer", customer_name="SMC Dashboard Buyer", customer_type="Company")
+		styles = {}
+		for key, cost in (("moderate", 400), ("low", 480), ("loss", 600), ("uncosted", 0)):
+			style = self._build("Style Master")
+			style.db_set({"customer": buyer, "cost_price_our": cost, "sales_price_target": 500})
+			styles[key] = style.name
+		return buyer, styles
+
+	def test_dashboard_figures_add_up_and_match_the_reports(self):
+		buyer, names = self._dashboard_styles()
+		data = dashboard.get_data({"customer": buyer})
+		rows = {s.name: s for s in data["styles"]}
+		self.assertEqual(set(rows), set(names.values()))
+		self.assertEqual(
+			{key: rows[name].band for key, name in names.items()},
+			{"moderate": "Moderate", "low": "Low", "loss": "Loss", "uncosted": "Not Fully Costed"},
+		)
+
+		moderate = rows[names["moderate"]]
+		self.assertEqual((moderate.value, moderate.cost_value, moderate.margin_value), (500000, 400000, 100000))
+		uncosted = rows[names["uncosted"]]
+		self.assertEqual((uncosted.value, uncosted.margin_value, sum(uncosted.cost_by_group.values())), (0, 0, 0))
+
+		# the cost groups always add back to the cost
+		for style in data["styles"]:
+			self.assertAlmostEqual(sum(style.cost_by_group.values()), style.cost_value, places=2)
+		self.assertEqual(moderate.cost_by_group["Fabric"], 189000)
+
+		# same margin as the Style Costing Summary report
+		_columns, summary = costing_summary({"customer": buyer})
+		for row in summary:
+			if rows[row.name].costed:
+				self.assertEqual(
+					(rows[row.name].margin, rows[row.name].margin_percent), (row.margin, row.margin_percent)
+				)
+
+		# same materials as the Fabric and Trim Consumption report
+		_columns, used = consumption({"customer": buyer})
+		self.assertEqual(
+			sorted((m["style"], m["item"], m["qty"]) for m in data["materials"]),
+			sorted((r["style"], r["item"], r["total_req_qty"]) for r in used),
+		)
+
+	def test_dashboard_filters(self):
+		buyer, names = self._dashboard_styles()
+		# a threshold of 0 leaves nothing "low": anything not a loss is above it
+		bands = {s.name: s.band for s in dashboard.get_data({"customer": buyer, "low_margin": 0})["styles"]}
+		self.assertEqual(bands[names["low"]], "Moderate")
+		strict = dashboard.get_data({"customer": buyer, "low_margin": 30})
+		self.assertEqual({s.name: s.band for s in strict["styles"]}[names["moderate"]], "Low")
+
+		self.assertEqual(dashboard.get_data({"customer": buyer, "status": "Submitted"})["styles"], [])
+		self.assertEqual(dashboard.get_data({"customer": buyer, "to_date": "2000-01-01"})["styles"], [])
+		today = frappe.utils.today()
+		self.assertEqual(
+			len(dashboard.get_data({"customer": buyer, "from_date": today, "to_date": today})["styles"]), 4
+		)
+
+		frappe.get_doc("Style Master", names["loss"]).db_set("docstatus", 2)
+		self.assertNotIn(names["loss"], [s.name for s in dashboard.get_data({"customer": buyer})["styles"]])
+
+	def test_dashboard_is_reachable_and_guarded(self):
+		self.assertTrue(frappe.db.exists("Page", "style-costing-dashboard"))
+		workspace = frappe.get_doc("Workspace", "Style Costing")
+		self.assertIn("style-costing-dashboard", [s.link_to for s in workspace.shortcuts])
+
+		dashboard.export("Styles", '["Style", "Value"]', '[["=1+1", 5]]')
+		self.assertEqual(frappe.response["filename"], "styles.xlsx")
+		self.assertTrue(frappe.response["filecontent"])
+
+		with self.set_user("Guest"):
+			self.assertRaises(frappe.PermissionError, dashboard.get_data)
 
 	# --- reports ----------------------------------------------------------
 	def test_style_costing_summary_report(self):

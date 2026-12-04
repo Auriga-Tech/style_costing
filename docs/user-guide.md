@@ -317,6 +317,35 @@ material and tells you if it:
 
 ## 6. Reports
 
+### The dashboard
+
+Open **Style Costing → Dashboard** for the whole picture on one page.
+
+| Card | What it counts |
+|---|---|
+| **Styles** | Every style that is not cancelled. |
+| **Not Yet Submitted** | Drafts, and how many were created over 7 days ago. |
+| **Value At Target Price** | Target price × garment quantity. |
+| **Expected Margin** | (Target price − total cost) × garment quantity. |
+| **Loss-Making Styles** | Cost is above the target price. |
+| **Low Margin Styles** | Margin from 0% to below 10% of the target price. Change the 10 with the **Low Margin Below %** filter. |
+| **Not Fully Costed** | No total cost or no target price. These are left out of value, margin and cost figures. |
+| **Converted To Orders** | Submitted styles that have a submitted Sales Order. |
+
+Below the cards are charts (stage, margin spread, where the cost goes, styles by
+month) and tables: **Needs Attention**, buyer and merchandiser summaries,
+**Materials Required** and all styles.
+
+- **Click any card, bar or count** to see the records behind it.
+- **Export Excel** is on each chart, table and list of records.
+- Filter by status, company, buyer, season, segment, merchandiser and the date a
+  style was created.
+- Money is in your company currency. If you have companies in different
+  currencies, filter by **Company**.
+- It shows what is saved on each style: save a style after changing it.
+
+### Reports
+
 All four are under **Style Costing → Reports**.
 
 | Report | Use it to answer |

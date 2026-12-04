@@ -5,6 +5,9 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 ## Unreleased
 
 ### Added
+- A **Style Costing Dashboard**: cards, charts and tables for value, margin,
+  stage, cost by group, buyers, merchandisers and materials, with drill-down and
+  Excel export. Linked from the sidebar and the workspace.
 - A setting, **Show fabric and trim details on Item**, off by default. Without
   it the Item form stays as ERPNext ships it.
 - A **View** button on each Lab Test row lists the tests of its template. It

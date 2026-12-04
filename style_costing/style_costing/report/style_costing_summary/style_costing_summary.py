@@ -3,7 +3,8 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+
+from style_costing.margins import margin
 
 STATUS = {0: "Draft", 1: "Submitted", 2: "Cancelled"}
 LINK_FILTERS = ("company", "customer", "season", "segment", "merchandiser")
@@ -43,10 +44,7 @@ def get_data(filters):
 	for style in styles:
 		# The same Difference (B - A) the costing sheet shows, off the stored totals
 		style.status = STATUS[style.docstatus]
-		style.margin = flt(style.sales_price_target) - flt(style.cost_price_our)
-		style.margin_percent = (
-			style.margin / style.sales_price_target * 100 if flt(style.sales_price_target) else 0
-		)
+		style.margin, style.margin_percent = margin(style.cost_price_our, style.sales_price_target)
 	return styles
 
 

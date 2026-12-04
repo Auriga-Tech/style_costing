@@ -75,6 +75,11 @@ the row's consumption (for trims, times pieces per garment), without extras,
 wastage or samples. Running it again refreshes the drafts; an item that already
 has a submitted BOM is left alone.
 
+**Dashboard** — a desk page with cards for styles, value and expected margin,
+losses and low margins, missing figures and order conversion; charts; and tables
+for attention, buyers, merchandisers and materials. Every figure opens its
+records and exports to Excel. It reads stored values only.
+
 **Reports** — *Style Costing Summary*, *Fabric and Trim Consumption*,
 *BOM Costing Reconciliation* and *Style Order Tracking*. All read stored values.
 
@@ -242,7 +247,7 @@ removed).
 bench --site <site> run-tests --app style_costing
 ```
 
-`tests/test_style_master.py` holds 52 integration tests: Item and Item Group
+`tests/test_style_master.py` holds 55 integration tests: Item and Item Group
 being left alone, the item-type listing, the Style Master lifecycle and tab structure, every whitelisted link
 query, process routes, the settings, roles, the approval workflow, BOM
 generation and reconciliation, the reports, the buyer print format, demo data

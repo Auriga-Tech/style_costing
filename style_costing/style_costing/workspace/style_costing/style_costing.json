@@ -14,7 +14,7 @@
    "label": "Styles by Merchandiser"
   }
  ],
- "content": "[{\"id\": \"smc_onboarding\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Style Costing Onboarding\", \"col\": 12}}, {\"id\": \"smc_header_quick\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"smc_shortcut_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Style Master\", \"col\": 4}}, {\"id\": \"smc_shortcut_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"smc_shortcut_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Operation Bulletin\", \"col\": 4}}, {\"id\": \"smc_header_overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"smc_number_0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Styles in Progress\", \"col\": 4}}, {\"id\": \"smc_number_1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Submitted Styles\", \"col\": 4}}, {\"id\": \"smc_number_2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"All Styles\", \"col\": 4}}, {\"id\": \"smc_chart_0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Buyer\", \"col\": 4}}, {\"id\": \"smc_chart_1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Season\", \"col\": 4}}, {\"id\": \"smc_chart_2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Merchandiser\", \"col\": 4}}, {\"id\": \"smc_header_1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Masters and Reports</b></span>\", \"col\": 12}}, {\"id\": \"smc_card_0\", \"type\": \"card\", \"data\": {\"card_name\": \"Style Master\", \"col\": 4}}, {\"id\": \"smc_card_1\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters\", \"col\": 4}}, {\"id\": \"smc_card_2\", \"type\": \"card\", \"data\": {\"card_name\": \"Fabric & Trims\", \"col\": 4}}, {\"id\": \"smc_card_3\", \"type\": \"card\", \"data\": {\"card_name\": \"Costing\", \"col\": 4}}, {\"id\": \"smc_card_4\", \"type\": \"card\", \"data\": {\"card_name\": \"Lab Testing\", \"col\": 4}}, {\"id\": \"smc_card_5\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "content": "[{\"id\": \"smc_onboarding\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Style Costing Onboarding\", \"col\": 12}}, {\"id\": \"smc_header_quick\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"smc_shortcut_dash\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 3}}, {\"id\": \"smc_shortcut_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Style Master\", \"col\": 3}}, {\"id\": \"smc_shortcut_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 3}}, {\"id\": \"smc_shortcut_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Operation Bulletin\", \"col\": 3}}, {\"id\": \"smc_header_overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"smc_number_0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Styles in Progress\", \"col\": 4}}, {\"id\": \"smc_number_1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Submitted Styles\", \"col\": 4}}, {\"id\": \"smc_number_2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"All Styles\", \"col\": 4}}, {\"id\": \"smc_chart_0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Buyer\", \"col\": 4}}, {\"id\": \"smc_chart_1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Season\", \"col\": 4}}, {\"id\": \"smc_chart_2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Styles by Merchandiser\", \"col\": 4}}, {\"id\": \"smc_header_1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Masters and Reports</b></span>\", \"col\": 12}}, {\"id\": \"smc_card_0\", \"type\": \"card\", \"data\": {\"card_name\": \"Style Master\", \"col\": 4}}, {\"id\": \"smc_card_1\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters\", \"col\": 4}}, {\"id\": \"smc_card_2\", \"type\": \"card\", \"data\": {\"card_name\": \"Fabric & Trims\", \"col\": 4}}, {\"id\": \"smc_card_3\", \"type\": \"card\", \"data\": {\"card_name\": \"Costing\", \"col\": 4}}, {\"id\": \"smc_card_4\", \"type\": \"card\", \"data\": {\"card_name\": \"Lab Testing\", \"col\": 4}}, {\"id\": \"smc_card_5\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
  "creation": "2026-01-01 00:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -365,7 +365,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-04 20:00:00.000000",
+ "modified": "2026-12-04 22:30:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "module_onboarding": "Style Costing Onboarding",
@@ -392,6 +392,12 @@
  "roles": [],
  "sequence_id": 20.0,
  "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Dashboard",
+   "link_to": "style-costing-dashboard",
+   "type": "Page"
+  },
   {
    "label": "Style Master",
    "link_to": "Style Master",
