@@ -47,8 +47,8 @@ Groups hold fabric, trims and finished goods.
 
 ## What the app adds
 
-**54 DocTypes.** Style Master is the only one most users open; it is
-submittable and carries 112 fields across 10 tabs. Around 25 are masters
+**52 DocTypes.** Style Master is the only one most users open; it is
+submittable and carries 112 fields across 9 tabs. Around 25 are masters
 (seasons, segments, cost heads, lab tests, ...), one is the settings page, and
 the rest are the child tables behind Style Master's grids. Seven masters ship
 with generic default records.
@@ -95,8 +95,12 @@ everything beneath it), so any Item Group hierarchy works.
 
 The exception is a set of fabric and trim specification fields on Item: GSM,
 construction, composition, weave, widths, counts, trim attributes and item
-references. They appear only for items in the groups listed as Fabric or
-Trims; every other item shows the plain ERPNext form.
+references. They are off until *Show fabric and trim details on Item* is ticked
+in Style Costing Settings, and then appear only for items in the groups listed
+as Fabric or Trims; every other item shows the plain ERPNext form. (HSN/SAC,
+Is Nil Rated or Exempted and Is Non GST are also added where no localisation
+app provides them, and show on every item.) With the setting on, saving a
+fabric or trim item builds its Item Name from those details.
 
 **Style ↔ Item link** — a style is costed for a garment Item: *Style Name* on
 Style Master is a link to Item (garment groups only, templates rather than
@@ -128,7 +132,7 @@ style_costing/
 ├── demo/                           sample records, installed from the settings page
 └── style_costing/
     ├── custom/                     Customize Form exports (Item, Quotation, Sales Order)
-    ├── doctype/                    54 DocTypes
+    ├── doctype/                    52 DocTypes
     ├── report/                     4 script reports
     ├── print_format/               Style Costing Sheet, Buyer Cost Sheet
     ├── dashboard_chart/, number_card/
@@ -238,7 +242,7 @@ removed).
 bench --site <site> run-tests --app style_costing
 ```
 
-`tests/test_style_master.py` holds 47 integration tests: Item and Item Group
+`tests/test_style_master.py` holds 52 integration tests: Item and Item Group
 being left alone, the item-type listing, the Style Master lifecycle and tab structure, every whitelisted link
 query, process routes, the settings, roles, the approval workflow, BOM
 generation and reconciliation, the reports, the buyer print format, demo data

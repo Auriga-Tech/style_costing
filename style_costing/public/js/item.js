@@ -15,6 +15,7 @@ frappe.ui.form.on('Item', {
     after_save:function(frm){
         // only fabric and trim items get a generated description worth showing
         let successStr = '';
+        if(!frm.show_item_details) return;
         if(frm.doc.item_group_category == 'Fabric' && frm.doc.fabric_description){
             successStr = 'Item Description - '+frm.doc.fabric_description;
         }
@@ -58,7 +59,10 @@ frappe.ui.form.on('Item', {
             fabric_content:function(frm, cdt, cdn){
                 fill_composition_field(frm);
             },
-            fabric_percentage:function(frm, cdt, cdn){
+            percentage:function(frm, cdt, cdn){
+                fill_composition_field(frm);
+            },
+            fabric_composition_remove:function(frm){
                 fill_composition_field(frm);
             }
         });
@@ -646,7 +650,7 @@ frappe.ui.form.on('Item', {
 
 function showHideFixedAssetsCheck(frm){
     let hidden = 0;
-    if(frm.doc.item_group_category == 'Fabric' || frm.doc.item_group_category == 'Trims'){
+    if(frm.show_item_details && (frm.doc.item_group_category == 'Fabric' || frm.doc.item_group_category == 'Trims')){
         hidden = 1;
     }
     frm.set_df_property("is_fixed_asset", "hidden", hidden);
@@ -716,11 +720,11 @@ function set_fabric_description(frm){
             }
 
             let warp_available = 0;
-            if(typeof frm.doc.warp_count !== 'undefined' && frm.doc.warp_count !== 'undefined' && frm.doc.warp_count !== ''){
+            if(frm.doc.warp_count){
                 fabric_description_string += frm.doc.warp_count+"'s";
                 warp_available = 1;
             }
-            if(typeof frm.doc.weft_count !== 'undefined' && frm.doc.weft_count !== 'undefined' && frm.doc.weft_count !== ''){
+            if(frm.doc.weft_count){
                 if(warp_available){
                     fabric_description_string += 'X';
                 }
@@ -730,11 +734,11 @@ function set_fabric_description(frm){
                 fabric_description_string += ' ';
 
             let rot_available = 0;
-            if(typeof frm.doc.read_on_table !== 'undefined' && frm.doc.read_on_table !== 'undefined' && frm.doc.read_on_table !== ''){
+            if(frm.doc.read_on_table){
                 fabric_description_string += frm.doc.read_on_table;
                 rot_available = 1;
             }
-            if(typeof frm.doc.pick_on_table !== 'undefined' && frm.doc.pick_on_table !== 'undefined' && frm.doc.pick_on_table !== ''){
+            if(frm.doc.pick_on_table){
                 if(rot_available){
                     fabric_description_string += 'X';
                 }
@@ -747,7 +751,7 @@ function set_fabric_description(frm){
                 fabric_description_string += frm.doc.gsm + ' gsm ';
             }
 
-            if(typeof frm.doc.finished_width !== 'undefined' && frm.doc.finished_width !== 'undefined' && frm.doc.finished_width !== ''){
+            if(frm.doc.finished_width){
                 fabric_description_string += frm.doc.finished_width + '" ';
             }
         }
@@ -761,16 +765,16 @@ function set_fabric_description(frm){
             if(typeof frm.doc.composition !== 'undefined' && frm.doc.composition !== 'undefined' && frm.doc.composition !== ''){
                 fabric_description_string += frm.doc.composition + ' ';
             }
-            if(typeof frm.doc.count_and_gauge !== 'undefined' && frm.doc.count_and_gauge !== 'undefined' && frm.doc.count_and_gauge !== ''){
+            if(frm.doc.count_and_gauge){
                 fabric_description_string += frm.doc.count_and_gauge + "'s ";
             }
-            if(typeof frm.doc.gauge !== 'undefined' && frm.doc.gauge !== 'undefined' && frm.doc.gauge !== ''){
+            if(frm.doc.gauge){
                 fabric_description_string += frm.doc.gauge + 'G ';
             }
             if(typeof frm.doc.gsm !== 'undefined' && frm.doc.gsm !== 'undefined' && frm.doc.gsm > 0){
                 fabric_description_string += frm.doc.gsm + ' gsm ';
             }
-            if(typeof frm.doc.finished_width !== 'undefined' && frm.doc.finished_width !== 'undefined' && frm.doc.finished_width !== ''){
+            if(frm.doc.finished_width){
                 fabric_description_string += frm.doc.finished_width + '" ';
             }
             if(typeof frm.doc.width_type !== 'undefined' && frm.doc.width_type !== 'undefined' && frm.doc.width_type !== ''){
@@ -823,30 +827,20 @@ function set_fabric_description(frm){
     }
 }
 
+// "60 % Cotton 40 % Polyester", kept in Composition for a fabric and in Trim
+// Composition for a trim.
 function fill_composition_field(frm){
-    let composition_string = '';
-    frm.doc.fabric_composition.forEach(function(cst){
-        // console.log(typeof cst.fabric_content);
-        if(typeof cst.fabric_percentage !== 'undefined' && cst.fabric_percentage !== '')
-            composition_string +=  cst.fabric_percentage + ' %  ';
-        if(typeof cst.fabric_content !== 'undefined' && cst.fabric_content !== '')
-            composition_string += cst.fabric_content + ' '        
-	});
-    let column_array = {
-        'Fabric':'composition',
-        'Trims':'trim_composition'
-    }
-    
-    if(frm.doc.item_group_category == ''){
-        frappe.throw('Please select the Item Group.');
-        return;
-    }
-    
-    if(composition_string !== ''){
-        frm.doc[column_array[frm.doc.item_group_category]] = composition_string;
-        set_fabric_description(frm);
-    }
-    frm.refresh_field(column_array[frm.doc.item_group_category]);
+    const column = {'Fabric': 'composition', 'Trims': 'trim_composition'}[frm.doc.item_group_category];
+    if(!column) return;
+
+    const composition_string = (frm.doc.fabric_composition || []).map((row) => {
+        const share = row.percentage ? `${row.percentage} % ` : '';
+        return `${share}${row.fabric_content || ''}`.trim();
+    }).filter(Boolean).join(' ');
+
+    frm.doc[column] = composition_string;
+    set_fabric_description(frm);
+    frm.refresh_field(column);
 }
 
 frappe.ui.form.on('Item', 'item_group',
@@ -875,7 +869,8 @@ function setupFabricFieldsBySegment(frm){
     }
     
     Object.keys(segmentFields).forEach(function(value, index){
-        let noHidden = segmentFields[frm.doc.fabric_structure];
+        // nothing chosen yet: only Fabric Structure itself is offered
+        let noHidden = segmentFields[frm.doc.fabric_structure] || [];
         segmentFields[value].forEach(function(column,colindex){ 
             let hideProperty = 1; // set the field hide
             if(noHidden.indexOf(column) !== -1)
@@ -886,44 +881,44 @@ function setupFabricFieldsBySegment(frm){
 });
 }
 
+// This app's Item fields show only when Style Costing Settings asks for them,
+// and then only for items in the groups it lists as Fabric or Trims. Every other
+// item keeps the plain ERPNext form.
 function show_fabric_fields(frm){
-    // Fabric, Trims, Finished Goods or nothing, from the Item Groups listed in
-    // Style Costing Settings. An item outside them keeps the plain ERPNext form.
     frappe.call({
-        method: "style_costing.item_types.get_item_type",
+        method: "style_costing.item_types.get_item_form_details",
         args: { item_group: frm.doc.item_group || "" }
-    }).then(
-            r=>{
-                let item_type = r.message || "";
-                frm.doc.item_group_category = item_type;
-                showHideFixedAssetsCheck(frm);
-                let hiddenProperty = 1;
-                if(item_type == 'Fabric'){
-                    setupFabricFieldsBySegment(frm);
-                    hiddenProperty = 0;
-                    if(frm.doc.fabric_process){
-                        set_fabric_process_details(frm)
-                    }
+    }).then(r => {
+        const item_type = (r.message && r.message.type) || "";
+        frm.show_item_details = Boolean(r.message && r.message.show);
+        if(frm.show_item_details) frm.doc.item_group_category = item_type;
+        showHideFixedAssetsCheck(frm);
 
-                    Object.keys(frm.datatable).forEach(function(val,index){
-                        frm.datatable[val].refresh();
-                    });
-                }
-
-                frm.set_df_property("fabric_details", "hidden", hiddenProperty);
-                frm.set_df_property("fabric_process_route", "hidden", hiddenProperty);
-                // frm.set_df_property("yarn_fabric_details", "hidden", hiddenProperty);
-                let hiddenTrim = 1;
-                if(item_type == 'Trims'){
-                    hiddenProperty = 0;
-                    hiddenTrim = 0;
-                }
-                frm.set_df_property("trim_details", "hidden", hiddenTrim);
-                frm.set_df_property("fabric_composition_sec", "hidden", hiddenProperty);
-                frm.set_df_property("item_reference_details", "hidden", hiddenProperty);
-               
+        const is_fabric = item_type == 'Fabric';
+        const is_trim = item_type == 'Trims';
+        if(is_fabric){
+            setupFabricFieldsBySegment(frm);
+            if(frm.doc.fabric_process){
+                set_fabric_process_details(frm);
             }
-        )
+            Object.keys(frm.datatable).forEach((val) => {
+                frm.datatable[val].refresh();
+            });
+        }
+
+        const visible = {
+            fabric_details: is_fabric,
+            fabric_process_route: is_fabric,
+            trim_details: is_trim,
+            fabric_composition_sec: is_fabric || is_trim,
+            item_reference_details: is_fabric || is_trim,
+            buyer: is_fabric || is_trim,
+            is_nominated: is_fabric || is_trim,
+        };
+        Object.entries(visible).forEach(([fieldname, show]) => {
+            frm.set_df_property(fieldname, "hidden", show ? 0 : 1);
+        });
+    });
 }
 
 frappe.ui.form.on('Item', 'fabric_process',

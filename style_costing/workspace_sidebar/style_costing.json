@@ -164,19 +164,6 @@
    "child": 1,
    "collapsible": 1,
    "icon": null,
-   "idx": 13,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Style Lead Days",
-   "link_to": "Style Lead Days",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "icon": null,
    "idx": 14,
    "indent": 0,
    "keep_closed": 0,
@@ -272,19 +259,6 @@
    "keep_closed": 0,
    "label": "Value Addition",
    "link_to": "Value Addition",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "icon": null,
-   "idx": 22,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Percentage",
-   "link_to": "Percentage",
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"
@@ -457,7 +431,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-04 18:00:00.000000",
+ "modified": "2026-12-04 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "module_onboarding": "Style Costing Onboarding",

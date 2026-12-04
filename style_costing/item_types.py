@@ -8,6 +8,7 @@ group listed there speaks for everything beneath it.
 """
 
 import frappe
+from frappe.utils import cint
 
 ITEM_TYPES = ("Fabric", "Trims", "Finished Goods")
 
@@ -44,6 +45,14 @@ def item_group_types() -> dict[str, str]:
 
 def item_groups_of(item_type: str) -> list[str]:
 	return [group for group, kind in item_group_types().items() if kind == item_type]
+
+
+@frappe.whitelist()
+def get_item_form_details(item_group: str | None = None) -> dict:
+	"""Whether the Item form shows this app's fields at all (a setting) and, if it
+	does, which type the item's group is."""
+	show = cint(frappe.db.get_single_value("Style Costing Settings", "show_item_details"))
+	return {"show": show, "type": get_item_type(item_group) if show else None}
 
 
 @frappe.whitelist()

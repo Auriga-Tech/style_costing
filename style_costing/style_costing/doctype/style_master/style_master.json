@@ -40,7 +40,7 @@
   "exchange_rate",
   "column_break_quote_3",
   "garment_qty",
-  "lead_days",
+  "lead_time_days",
   "structure_section",
   "size_series",
   "column_break_structure_2",
@@ -58,6 +58,7 @@
   "size",
   "techpack_tab",
   "techpack_details",
+  "buyer_instruction",
   "techpack_table",
   "techpack_preview",
   "bom_tab",
@@ -112,9 +113,6 @@
   "logistics_tab",
   "logistics_details",
   "incentive_cost",
-  "instructions_tab",
-  "buyer_instruction_details",
-  "buyer_instruction",
   "markup_tab",
   "sales_price_markup_section",
   "markup",
@@ -170,6 +168,11 @@
    "fieldname": "trims_html_guidelines",
    "fieldtype": "HTML",
    "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+  },
+  {
+   "fieldname": "buyer_instruction",
+   "fieldtype": "Text",
+   "label": "Buyer Instruction"
   },
   {
    "fieldname": "techpack_table",
@@ -484,10 +487,10 @@
    "options": "Low\nMedium\nHigh"
   },
   {
-   "fieldname": "lead_days",
-   "fieldtype": "Link",
+   "fieldname": "lead_time_days",
+   "fieldtype": "Int",
    "label": "Lead Days",
-   "options": "Style Lead Days"
+   "non_negative": 1
   },
   {
    "default": "1",
@@ -609,21 +612,6 @@
    "fieldname": "logistics_details",
    "fieldtype": "Section Break",
    "label": "Logistics Details"
-  },
-  {
-   "fieldname": "instructions_tab",
-   "fieldtype": "Tab Break",
-   "label": "Instructions"
-  },
-  {
-   "fieldname": "buyer_instruction_details",
-   "fieldtype": "Section Break",
-   "label": "Buyer Instruction"
-  },
-  {
-   "fieldname": "buyer_instruction",
-   "fieldtype": "Text",
-   "label": "Description"
   },
   {
    "fetch_from": "item.item_group",
@@ -793,7 +781,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-04 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",

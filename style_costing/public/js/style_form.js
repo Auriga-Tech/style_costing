@@ -737,21 +737,30 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 				row_data.is_edited = 1;
 				row_data.is_splited = 0;
                 if(cell.column.id == 'fabric_name' || cell.column.id == 'trim_name'){
+                    const picked_table = frm.setuptablename;
+                    const picked_doc = frm.docname;
                     frappe.db.get_doc('Item', row_data[cell.column.id]).then(doc=>{
+                        if(frm.docname !== picked_doc) return;
                         if(cell.column.id == 'fabric_name')
                             row_data['fabric_data_name'] = doc.item_name;
                         if(cell.column.id == 'trim_name')
                             row_data['trim_data_name'] = doc.item_name;
                         row_data['category'] = doc.item_group;
                         row_data['hs_code'] = doc.gst_hsn_code;
-                        row_data['description'] = doc.composition;
+                        row_data['description'] = cell.column.id == 'trim_name' ? doc.trim_composition : doc.composition;
                         row_data['unit'] = doc.stock_uom;
                         if(typeof doc.is_nominated !== 'undefined' && doc.is_nominated == 1){
                             row_data['nominated_or_self'] = 'Nominated';
                             if (doc.supplier_items && doc.supplier_items.length > 0)
                                 row_data['fabric_supplier_name'] = doc.supplier_items[0].supplier;
                         }
-                        frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
+                        // the item arrives after the pick was copied to the style,
+                        // so copy this grid again or these values are not saved
+                        const editing = frm.setuptablename;
+                        frm.setuptablename = picked_table;
+                        style_costing.style_form.updateCoreTable(frm);
+                        frm.datatable[picked_table].refresh(frm.datatable[picked_table].datamanager.data);
+                        frm.setuptablename = editing;
                       });
                 }
                 if(cell.column.id == 'fabric_type' || cell.column.id == 'trims_type'){
@@ -1302,7 +1311,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			  frappe.db.get_doc('Item', row.trim_name).then(doc=>{
 				frappe.model.set_value(cdt, cdn, 'category', doc.item_group);
 				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code);
-				frappe.model.set_value(cdt, cdn, 'description', doc.composition);
+				frappe.model.set_value(cdt, cdn, 'description', doc.trim_composition);
 				frappe.model.set_value(cdt, cdn, 'unit', doc.stock_uom);
 			  });			  
 			  cur_frm.refresh_field('trims_table');

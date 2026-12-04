@@ -97,6 +97,20 @@ In **Style Costing Settings**, under **Item Groups**, add one row for each:
 - You can list more than one group for the same type.
 - Nothing is changed on your Item Groups themselves.
 
+**Fabric and trim details on items (optional).** Tick **Show fabric and trim
+details on Item** if you want to record composition, weave or knit
+construction, GSM and so on against your fabric and trim items.
+
+- **Fabric:** choose the **Fabric Structure** (Woven or Knit) first; the fields
+  that apply then appear.
+- **Composition:** add a row per fibre, with its **Content** and **Percentage**.
+- A composition is copied to the **Description** column when you pick the item
+  on a style, and prints on the Buyer Cost Sheet.
+- With the box ticked, the **Item Name** of a fabric or trim is built from its
+  details when you edit them, replacing the name you typed.
+
+Left unticked, the Item form is unchanged, and the lists on a style still work.
+
 **Why the app needs this.** You never pick a category on a style. You pick
 items. But when you add a fabric row, the list should offer your fabrics, not
 your whole catalogue; the same for trims; and **Style Name** should offer only
@@ -147,7 +161,7 @@ you have since used on a real document is kept, and you are told which.
 
 ## 2. Cost your first style
 
-Go to **Style Costing → Style Master → Add Style Master**. The form has ten tabs.
+Go to **Style Costing → Style Master → Add Style Master**. The form has nine tabs.
 You do not need all of them: the first and third are enough for a costing.
 
 ### Tab 1 — Style Details
@@ -204,12 +218,11 @@ where the money goes.
 
 | Tab | Use it for |
 |---|---|
-| **Techpack** | Attaching the buyer's tech pack files. |
+| **Techpack** | The buyer's instructions, and the tech pack files below them. |
 | **Marker** | Design images and marker details (width, efficiency). |
 | **SMV / Production Cost** | Sewing minutes per production category. |
 | **Value Addition** | Embroidery, printing or dyeing: which fabric, where, and the artwork. |
 | **Logistics & Incentive Cost** | Export incentives. |
-| **Instructions** | Notes from the buyer. |
 | **Sales Price Markup** | Enter a starting **Markup** % and an **Increment By** %: the table shows the price at five margin levels. |
 | **Lab Test** | The lab tests each material needs. A row appears for every fabric and trim on the style: choose its **Lab Testing Template**, then press **View** to see the tests. A material's row goes when you remove the material. |
 
@@ -369,9 +382,10 @@ It shows Items in the Item Groups you listed as *Finished Goods* in Style Costin
 Settings. List your finished-goods group there, and create the garment item
 in it.
 
-**The Item form shows fabric fields for one item and not another.**
-The extra fabric and trim fields appear only for items in the Item Groups you
-listed as Fabric or Trims. Every other item keeps the standard ERPNext form.
+**The Item form shows no fabric fields, or shows them for one item and not another.**
+They appear only when **Show fabric and trim details on Item** is ticked in
+Style Costing Settings, and only for items in the Item Groups listed as Fabric
+or Trims. Reload the Item after changing the setting.
 
 **I want to get rid of the demo records.**
 Style Costing Settings → **Remove Demo Data**.

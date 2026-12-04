@@ -5,6 +5,8 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 ## Unreleased
 
 ### Added
+- A setting, **Show fabric and trim details on Item**, off by default. Without
+  it the Item form stays as ERPNext ships it.
 - A **View** button on each Lab Test row lists the tests of its template. It
   replaces a checkbox that did nothing.
 - The Style Costing Sheet lists the lab tests required for each material.
@@ -13,6 +15,15 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
   **Delete** button, in place of the gear menu.
 
 ### Changed
+- Composition percentages are numbers typed in the table. The Percentage master
+  is gone.
+- The fabric **Description** shows on a style's BOM tab.
+- Item fields renamed **Knit Construction** and **Weave (Woven)**.
+- Buyer and Is Nominated show only on fabric and trim items, with the setting on.
+- **Lead Days** is a number typed on the style. It is a new field: a value
+  chosen from the old list is not carried over (it stays in the database).
+- The buyer's instruction is on the **Techpack** tab, above the files. The
+  Instructions tab is gone.
 - Operation Bulletin uses ERPNext's **Workstation Type** instead of the app's
   own Machine Type master.
 - *Sync SMV Price* is now **Sync SMV** (it copies minutes). It says why when
@@ -20,6 +31,7 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ### Removed
 - **The Machine Type master**, replaced by ERPNext's Workstation Type.
+- **The Style Lead Days master.**
 - **Time and Action** — the template document, its activity table and the two
   fields on Style Master. It was a static checklist with no dates, owners or
   progress; use a Time & Action planning app, which works from the confirmed
@@ -35,6 +47,12 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
   dialog restyled the whole page.
 - Operator Grade linked to a master that exists only with the HR app. It is now
   plain text.
+- A trim's composition now reaches the style.
+- The item's name, category, HSN, description and unit were lost if a style was
+  saved straight after picking it.
+- A fabric item with no Fabric Structure raised an error and hid its sections.
+- Unfilled counts and widths no longer print as 0 in the fabric description.
+- Removing a composition row updates the composition.
 - Cost totals no longer join as text when a grid has a blank row (45 + 10 showed
   as 4,510).
 - The costing sheet refreshes on a new style, and after removing manufacturing,

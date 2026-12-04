@@ -151,7 +151,7 @@ class TestStyleMaster(IntegrationTestCase):
 	def test_style_master_uses_native_tabs(self):
 		"""The v13 jQuery tab overlay is replaced by real Tab Break fields."""
 		tabs = [f.label for f in frappe.get_meta("Style Master").fields if f.fieldtype == "Tab Break"]
-		self.assertEqual(len(tabs), 10, f"{tabs}")
+		self.assertEqual(len(tabs), 9, f"{tabs}")
 		self.assertEqual(tabs[0], "Style Details")
 
 	def test_amended_from_points_at_own_doctype(self):
@@ -517,6 +517,58 @@ class TestStyleMaster(IntegrationTestCase):
 			self.assertIn(expected, html)
 		self.assertNotIn("SMC Unused", html)
 		self.assertNotIn("<b>A</b>", html)
+
+	# --- style details ----------------------------------------------------
+	def test_lead_days_is_a_number_on_the_style(self):
+		self.assertEqual(frappe.get_meta("Style Master").get_field("lead_time_days").fieldtype, "Int")
+		self.assertFalse(frappe.db.exists("DocType", "Style Lead Days"))
+		style = self._build("Style Master")
+		style.lead_time_days = 90
+		style.save()
+		self.assertEqual(frappe.db.get_value("Style Master", style.name, "lead_time_days"), 90)
+		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
+		self.assertIn("90", html.split("Lead Days:", 1)[1].split("Size Series:", 1)[0])
+
+	def test_buyer_instruction_sits_above_the_tech_pack(self):
+		order = [f.fieldname for f in frappe.get_meta("Style Master").fields]
+		self.assertEqual(
+			order[order.index("techpack_tab") + 2 : order.index("techpack_tab") + 4],
+			["buyer_instruction", "techpack_table"],
+		)
+		self.assertNotIn("instructions_tab", order)
+
+	# --- fabric and trim details on Item -----------------------------------
+	def test_item_form_is_left_plain_until_the_setting_is_ticked(self):
+		field = frappe.get_meta("Style Costing Settings").get_field("show_item_details")
+		self.assertEqual((field.fieldtype, field.default), ("Check", "0"))
+		self.addCleanup(frappe.db.set_single_value, "Style Costing Settings", "show_item_details", 0)
+
+		frappe.db.set_single_value("Style Costing Settings", "show_item_details", 0)
+		self.assertEqual(
+			item_types.get_item_form_details(self.fabric_group), {"show": 0, "type": None}
+		)
+		# the lists on a style do not depend on the setting
+		self.assertEqual(item_types.get_item_type(self.fabric_group), "Fabric")
+
+		frappe.db.set_single_value("Style Costing Settings", "show_item_details", 1)
+		self.assertEqual(
+			item_types.get_item_form_details(self.fabric_group), {"show": 1, "type": "Fabric"}
+		)
+
+		meta = frappe.get_meta("Item")
+		for fieldname in ("fabric_details", "trim_details", "item_reference_details", "buyer", "is_nominated"):
+			self.assertTrue(meta.get_field(fieldname).hidden, fieldname)
+
+	def test_composition_percentage_is_a_number(self):
+		self.assertFalse(frappe.db.exists("DocType", "Percentage"))
+		self.assertEqual(frappe.get_meta("Fabric Composition").get_field("percentage").fieldtype, "Percent")
+
+	def test_fabric_description_shows_on_the_style(self):
+		for doctype in ("Fabric", "Trims"):
+			field = frappe.get_meta(doctype).get_field("description")
+			self.assertEqual((field.hidden, field.in_list_view), (0, 1), doctype)
+		self.assertEqual(frappe.get_meta("Item").get_field("construction").label, "Knit Construction")
+		self.assertEqual(frappe.get_meta("Item").get_field("weave_structure").label, "Weave (Woven)")
 
 	# --- reports ----------------------------------------------------------
 	def test_style_costing_summary_report(self):

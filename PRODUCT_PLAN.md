@@ -12,7 +12,7 @@ industry**.
 | Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
-| Scale | 54 DocTypes · 4 reports · 3 print formats · 3,745 lines client JS · 47 integration tests |
+| Scale | 52 DocTypes · 4 reports · 3 print formats · 3,745 lines client JS · 52 integration tests |
 | Target | Public release — any garment exporter or CMT manufacturer on ERPNext |
 
 ### Status at a glance — 2026-10-07
@@ -106,18 +106,17 @@ from an ERPNext BOM.
 
 ### 2.1 Style Master
 
-The single core document. 110 fields, 10 tabs, submittable, amendable.
+The single core document. 110 fields, 9 tabs, submittable, amendable.
 
 | Tab | Contents |
 |---|---|
 | Style Details | buyer, style name/number, merchandiser, season, segment, currency + exchange rate, size series, lead days, garment qty; `is_set` / `is_panel` / `is_pack` reveal components, panels, pack size |
-| Techpack | tech pack attachments with inline preview |
+| Techpack | buyer instructions; tech pack attachments with inline preview |
 | BOM | sales target, Fabric grid, Fabric Process Route, Trims grid, Trims Process Route, **costing sheet** |
 | Marker | front/back design images, marker table with efficiency and width |
 | SMV / Production Cost | SMV table per production category |
 | Value Addition | embroidery / print / dye activities |
 | Logistics & Incentive Cost | incentive cost rows |
-| Instructions | buyer instructions |
 | Sales Price Markup | five-row markup ladder |
 | Lab Test | one row per fabric and trim, kept in step with the BOM tab; a buyer-specific template per row, with its tests viewable and printed on the costing sheet |
 
@@ -221,7 +220,7 @@ production, lab testing and planning. Seven ship with default data.
 
 | | Built | Missing |
 |---|---|---|
-| DocTypes | 54 | — |
+| DocTypes | 52 | — |
 | Print formats | 3 | ⏭ tech pack, deferred (product owner, 2026-10-06) |
 | Reports | 4 | costing version comparison (deferred) |
 | Dashboard charts | 3 | margin trend, cost-head contribution |

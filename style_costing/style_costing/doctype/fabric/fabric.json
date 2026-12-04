@@ -177,7 +177,7 @@
   {
    "fieldname": "description",
    "fieldtype": "Data",
-   "hidden": 1,
+   "in_list_view": 1,
    "label": "Description"
   },
   {
@@ -434,7 +434,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-04 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Fabric",

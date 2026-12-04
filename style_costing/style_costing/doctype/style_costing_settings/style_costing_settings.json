@@ -8,6 +8,7 @@
   "style_naming_series",
   "item_groups_section",
   "item_groups",
+  "show_item_details",
   "approval_section",
   "enable_approval_workflow",
   "costing_defaults_section",
@@ -75,7 +76,7 @@
   },
   {
    "default": "0",
-   "description": "Adds a workflow to Style Master: Draft → Costed → Approved → Quoted. A Merchandiser marks a style Costed; a Costing Manager approves it, sends it back, marks it Quoted or cancels it. While this is on, the workflow buttons replace Submit and Cancel.",
+   "description": "Adds a workflow to Style Master: Draft \u2192 Costed \u2192 Approved \u2192 Quoted. A Merchandiser marks a style Costed; a Costing Manager approves it, sends it back, marks it Quoted or cancels it. While this is on, the workflow buttons replace Submit and Cancel.",
    "fieldname": "enable_approval_workflow",
    "fieldtype": "Check",
    "label": "Enable Costing Approval Workflow"
@@ -105,11 +106,18 @@
    "fieldtype": "Table",
    "label": "Item Groups",
    "options": "Style Item Group"
+  },
+  {
+   "default": "0",
+   "description": "Adds fabric and trim sections (composition, weave, process route and so on) to the Item form for the groups above. Unticked, the Item form stays as ERPNext ships it. Reload an open Item after changing this.",
+   "fieldname": "show_item_details",
+   "fieldtype": "Check",
+   "label": "Show fabric and trim details on Item"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-10-06 00:00:00.000000",
+ "modified": "2026-12-04 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Costing Settings",
