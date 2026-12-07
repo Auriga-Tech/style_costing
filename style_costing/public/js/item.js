@@ -333,7 +333,7 @@ frappe.ui.form.on('Item', {
                 if(cell.column.id == 'fabric_name' || cell.column.id == 'trim_name'){
                     frappe.db.get_doc('Item', row_data[cell.column.id]).then(doc=>{
                         row_data['category'] = doc.item_group;
-                        row_data['hs_code'] = doc.gst_hsn_code;
+                        row_data['hs_code'] = doc.gst_hsn_code || doc.customs_tariff_number;
                         row_data['description'] = doc.composition;
                         row_data['unit'] = doc.stock_uom;
                       });
@@ -657,6 +657,8 @@ function showHideFixedAssetsCheck(frm){
 }
 
 function get_item_reference_string(frm){
+    // switched off, the references are kept but are no part of the description
+    if(!frm.show_item_references) return '';
     let item_reference_string = '';
     if(typeof frm.doc.item_reference !== 'undefined' && frm.doc.item_reference !== 'undefined'){
         frm.doc.item_reference.forEach(function(cst){
@@ -891,6 +893,8 @@ function show_fabric_fields(frm){
     }).then(r => {
         const item_type = (r.message && r.message.type) || "";
         frm.show_item_details = Boolean(r.message && r.message.show);
+        frm.show_item_references = Boolean(r.message && r.message.references);
+        const show_process_route = Boolean(r.message && r.message.process_route);
         if(frm.show_item_details) frm.doc.item_group_category = item_type;
         showHideFixedAssetsCheck(frm);
 
@@ -908,10 +912,10 @@ function show_fabric_fields(frm){
 
         const visible = {
             fabric_details: is_fabric,
-            fabric_process_route: is_fabric,
+            fabric_process_route: show_process_route && is_fabric,
             trim_details: is_trim,
             fabric_composition_sec: is_fabric || is_trim,
-            item_reference_details: is_fabric || is_trim,
+            item_reference_details: frm.show_item_references && (is_fabric || is_trim),
             buyer: is_fabric || is_trim,
             is_nominated: is_fabric || is_trim,
         };

@@ -543,18 +543,33 @@ class TestStyleMaster(IntegrationTestCase):
 		field = frappe.get_meta("Style Costing Settings").get_field("show_item_details")
 		self.assertEqual((field.fieldtype, field.default), ("Check", "0"))
 		self.addCleanup(frappe.db.set_single_value, "Style Costing Settings", "show_item_details", 0)
+		self.addCleanup(frappe.db.set_single_value, "Style Costing Settings", "show_item_references", 0)
+		references = frappe.get_meta("Style Costing Settings").get_field("show_item_references")
+		self.assertEqual((references.default, references.depends_on), ("0", "show_item_details"))
+		# on its own the reference setting shows nothing
+		frappe.db.set_single_value("Style Costing Settings", "show_item_references", 1)
 
 		frappe.db.set_single_value("Style Costing Settings", "show_item_details", 0)
 		self.assertEqual(
-			item_types.get_item_form_details(self.fabric_group), {"show": 0, "type": None}
+			item_types.get_item_form_details(self.fabric_group),
+			{"show": 0, "type": None, "references": 0, "process_route": 0},
 		)
 		# the lists on a style do not depend on the setting
 		self.assertEqual(item_types.get_item_type(self.fabric_group), "Fabric")
 
 		frappe.db.set_single_value("Style Costing Settings", "show_item_details", 1)
 		self.assertEqual(
-			item_types.get_item_form_details(self.fabric_group), {"show": 1, "type": "Fabric"}
+			item_types.get_item_form_details(self.fabric_group),
+			{"show": 1, "type": "Fabric", "references": 1, "process_route": 0},
 		)
+		frappe.db.set_single_value("Style Costing Settings", "show_item_references", 0)
+		self.assertEqual(item_types.get_item_form_details(self.fabric_group)["references"], 0)
+
+		self.addCleanup(frappe.db.set_single_value, "Style Costing Settings", "show_item_process_route", 0)
+		route = frappe.get_meta("Style Costing Settings").get_field("show_item_process_route")
+		self.assertEqual((route.default, route.depends_on), ("0", "show_item_details"))
+		frappe.db.set_single_value("Style Costing Settings", "show_item_process_route", 1)
+		self.assertEqual(item_types.get_item_form_details(self.fabric_group)["process_route"], 1)
 
 		meta = frappe.get_meta("Item")
 		for fieldname in ("fabric_details", "trim_details", "item_reference_details", "buyer", "is_nominated"):

@@ -746,7 +746,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
                         if(cell.column.id == 'trim_name')
                             row_data['trim_data_name'] = doc.item_name;
                         row_data['category'] = doc.item_group;
-                        row_data['hs_code'] = doc.gst_hsn_code;
+                        row_data['hs_code'] = doc.gst_hsn_code || doc.customs_tariff_number;
                         row_data['description'] = cell.column.id == 'trim_name' ? doc.trim_composition : doc.composition;
                         row_data['unit'] = doc.stock_uom;
                         if(typeof doc.is_nominated !== 'undefined' && doc.is_nominated == 1){
@@ -1129,7 +1129,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			  var row = locals[cdt][cdn];
 			  frappe.db.get_doc('Item', row.fabric_name).then(doc=>{
 				frappe.model.set_value(cdt, cdn, 'category', doc.item_group);
-				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code);
+				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code || doc.customs_tariff_number);
 				frappe.model.set_value(cdt, cdn, 'description', doc.composition);
 				frappe.model.set_value(cdt, cdn, 'unit', doc.stock_uom);
 			  });			  
@@ -1310,7 +1310,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 			  var row = locals[cdt][cdn];
 			  frappe.db.get_doc('Item', row.trim_name).then(doc=>{
 				frappe.model.set_value(cdt, cdn, 'category', doc.item_group);
-				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code);
+				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code || doc.customs_tariff_number);
 				frappe.model.set_value(cdt, cdn, 'description', doc.trim_composition);
 				frappe.model.set_value(cdt, cdn, 'unit', doc.stock_uom);
 			  });			  

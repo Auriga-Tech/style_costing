@@ -9,6 +9,8 @@
   "item_groups_section",
   "item_groups",
   "show_item_details",
+  "show_item_references",
+  "show_item_process_route",
   "approval_section",
   "enable_approval_workflow",
   "costing_defaults_section",
@@ -109,15 +111,31 @@
   },
   {
    "default": "0",
-   "description": "Adds fabric and trim sections (composition, weave, process route and so on) to the Item form for the groups above. Unticked, the Item form stays as ERPNext ships it. Reload an open Item after changing this.",
+   "description": "Adds fabric and trim sections (composition, weave and so on) to the Item form for the groups above. Unticked, the Item form stays as ERPNext ships it. Reload an open Item after changing this.",
    "fieldname": "show_item_details",
    "fieldtype": "Check",
    "label": "Show fabric and trim details on Item"
+  },
+  {
+   "default": "0",
+   "depends_on": "show_item_details",
+   "description": "Adds the Item Reference Details table (up to two Reference Name and Value pairs) to fabric and trim items, and puts them in the item description. Reload an open Item after changing this.",
+   "fieldname": "show_item_references",
+   "fieldtype": "Check",
+   "label": "Show Item Reference Details"
+  },
+  {
+   "default": "0",
+   "depends_on": "show_item_details",
+   "description": "Adds the Fabric Process Route table to fabric items. The process route on Style Master is not affected. Reload an open Item after changing this.",
+   "fieldname": "show_item_process_route",
+   "fieldtype": "Check",
+   "label": "Show Fabric Process Route on Item"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-04 20:00:00.000000",
+ "modified": "2026-12-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Costing Settings",

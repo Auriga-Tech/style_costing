@@ -50,9 +50,19 @@ def item_groups_of(item_type: str) -> list[str]:
 @frappe.whitelist()
 def get_item_form_details(item_group: str | None = None) -> dict:
 	"""Whether the Item form shows this app's fields at all (a setting) and, if it
-	does, which type the item's group is."""
-	show = cint(frappe.db.get_single_value("Style Costing Settings", "show_item_details"))
-	return {"show": show, "type": get_item_type(item_group) if show else None}
+	does, which type the item's group is and whether the Item Reference and
+	Fabric Process Route tables (a setting each) are part of them."""
+
+	def ticked(fieldname):
+		return cint(frappe.db.get_single_value("Style Costing Settings", fieldname))
+
+	show = ticked("show_item_details")
+	return {
+		"show": show,
+		"type": get_item_type(item_group) if show else None,
+		"references": show and ticked("show_item_references"),
+		"process_route": show and ticked("show_item_process_route"),
+	}
 
 
 @frappe.whitelist()

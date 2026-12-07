@@ -4,7 +4,14 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Fixed
+- The app no longer overwrites India Compliance's HSN/SAC field on Item, and no
+  longer adds Is Nil Rated or Exempted or Is Non GST.
+
 ### Added
+- A setting, **Show Item Reference Details**, off by default, for the Item
+  Reference table on fabric and trim items.
+- A setting, **Show Fabric Process Route on Item**, off by default.
 - A **Style Costing Dashboard**: cards, charts and tables for value, margin,
   stage, cost by group, buyers, merchandisers and materials, with drill-down and
   Excel export. Linked from the sidebar and the workspace.

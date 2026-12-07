@@ -102,9 +102,10 @@ The exception is a set of fabric and trim specification fields on Item: GSM,
 construction, composition, weave, widths, counts, trim attributes and item
 references. They are off until *Show fabric and trim details on Item* is ticked
 in Style Costing Settings, and then appear only for items in the groups listed
-as Fabric or Trims; every other item shows the plain ERPNext form. (HSN/SAC,
-Is Nil Rated or Exempted and Is Non GST are also added where no localisation
-app provides them, and show on every item.) With the setting on, saving a
+as Fabric or Trims; every other item shows the plain ERPNext form. The Item
+Reference table and the Fabric Process Route have their own settings, *Show Item
+Reference Details* and *Show Fabric Process Route on Item*, also off by default. The app adds no tax fields:
+HSN/SAC belongs to India Compliance. With the setting on, saving a
 fabric or trim item builds its Item Name from those details.
 
 **Style ↔ Item link** — a style is costed for a garment Item: *Style Name* on
