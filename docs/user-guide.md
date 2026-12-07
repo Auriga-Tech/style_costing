@@ -192,8 +192,8 @@ constructions. Disable or delete the ones you do not use, and add your own.
 
 ## 2. Cost your first style
 
-Go to **Style Costing → Style Master → Add Style Master**. The form has nine tabs.
-You do not need all of them: the first and third are enough for a costing.
+Go to **Style Costing → Style Master → Add Style Master**. The form has seven tabs.
+You do not need all of them: the first two are enough for a costing.
 
 ### Tab 1 — Style Details
 
@@ -216,12 +216,13 @@ Tick **Is Set**, **Is Panel** or **Is Pack** only if the style is a set of
 several garments, is built from panels, or is sold in packs. Extra fields
 appear when you do.
 
-### Tab 3 — BOM (where the costing happens)
+### Tab 2 — BOM (where the costing happens)
 
 1. Enter the **Sales Price Target**: the price per piece you are aiming for.
 2. In the **Fabric** table, add a row for each fabric: pick the fabric, enter the
-   consumption per garment and the rate. Extras, wastage, freight, duty and tax
-   are optional columns on the same row.
+   consumption per garment and the rate. Both are per the row's **Consumption
+   UOM**, which comes from the Item. Extras, wastage, freight, duty and tax are
+   optional columns on the same row.
 3. In the **Trims** table, do the same for each trim.
 4. In **Manufacturing Cost**, add your making costs, for example cutting,
    stitching and finishing.
@@ -230,12 +231,15 @@ appear when you do.
 
 **Working in the Fabric and Trims tables**
 
-- The first three columns stay in place while you scroll sideways.
+- The **Fabric Code** or **Trim Code** column stays in place while you scroll
+  sideways.
 - The **pencil** at the end of a row opens that row as a form, grouped into
   Material, Quantity, Purchase, Logistics, and Tax and Totals.
 - Drag the edge of a column heading to make it wider or narrower. The **gear**
   above the pencils chooses columns. Both are remembered for you.
-- Heading colours show which department fills in the column.
+- The **?** button above each table lists which department usually fills in which
+  field.
+- The **Panel** column appears only when **Is Panel** is ticked on Style Details.
 - Consumption and rate take up to four decimals.
 
 As you type, the **costing sheet** at the bottom updates:
@@ -259,12 +263,10 @@ where the money goes.
 
 | Tab | Use it for |
 |---|---|
+| **Production & Incentives** | Three sections: sewing minutes per production category (**SMV**); embroidery, printing or dyeing (**Value Addition**: which fabric, where, and the artwork); and export incentives (**Incentive Cost**). |
+| **Sales Price Markup** | Enter a starting **Markup** % and an **Increment By** %: the table shows the price at five margin levels. |
 | **Techpack** | The buyer's instructions, and the tech pack files below them. |
 | **Marker** | Design images and marker details (width, efficiency). |
-| **SMV / Production Cost** | Sewing minutes per production category. |
-| **Value Addition** | Embroidery, printing or dyeing: which fabric, where, and the artwork. |
-| **Logistics & Incentive Cost** | Export incentives. |
-| **Sales Price Markup** | Enter a starting **Markup** % and an **Increment By** %: the table shows the price at five margin levels. |
 | **Lab Test** | The lab tests each material needs. A row appears for every fabric and trim on the style: choose its **Lab Testing Template**, then press **View** to see the tests. A material's row goes when you remove the material. |
 
 ### Save
@@ -420,7 +422,7 @@ lets only manufacturing users open them: give whoever fills in bulletins the
    removes its operations.
 4. **Save**. The printer icon offers the **Operation Bulletin Sheet**.
 
-To bring the figures into the style, open its **SMV / Production Cost** tab and
+To bring the figures into the style, open its **Production & Incentives** tab and
 press **Sync SMV**. It copies each section's total SMV and machine count from the
 style's most recently changed bulletin, replacing the rows there.
 

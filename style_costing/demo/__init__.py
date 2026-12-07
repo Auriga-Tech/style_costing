@@ -92,11 +92,6 @@ def _localise(record, hsn, created):
 		record["gst_category"] = "Unregistered"
 	if hsn and meta.has_field("gst_hsn_code"):
 		record["gst_hsn_code"] = _hsn_code(hsn, record.get("item_name"), created)
-	# a style carries its materials' HSN, as picking them on the form would
-	for table, item_field in (("fabric_table", "fabric_name"), ("trims_table", "trim_name")):
-		for row in record.get(table) or []:
-			item = frappe.get_cached_doc("Item", row[item_field])
-			row["hs_code"] = item.get("gst_hsn_code") or item.get("customs_tariff_number")
 
 
 def _hsn_code(code, description, created):

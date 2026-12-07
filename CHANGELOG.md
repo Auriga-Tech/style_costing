@@ -4,13 +4,29 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Changed
+- Style Master: SMV, Value Addition and Incentive Cost share one **Production &
+  Incentives** tab; Techpack and Marker follow Sales Price Markup; Markup and
+  Increment By sit side by side.
+- Manufacturing Cost and Other Cost rows open in three columns.
+- The Panel column on the Fabric and Trims tables shows only for a style with
+  **Is Panel** ticked.
+- Fabric rows: Classification and Fabric Width are under Material, the Quantity
+  fields are regrouped, and Supplier Name and Require Date are on the row form
+  only. **Item UOM** (and **Unit** on trim rows) is renamed **Consumption UOM**.
+
+### Removed
+- HS Code on fabric and trim rows. The code stays on the Item.
+- The department colours on the Fabric and Trims headings and their key. A **?**
+  button above each table lists which department fills in which field.
+
 ### Added
 - A bar of module icons (Frappe's Dock) inside Style Costing, listing Style
   Costing and the ERPNext modules. The home screen tile stays.
 
 ### Changed
 - The Fabric and Trims tables on the BOM tab are now Frappe's own child tables:
-  the first three columns stay fixed, columns are wider and can be resized, and
+  the item code column stays fixed, columns are wider and can be resized, and
   each row opens as a form. Needs Frappe 16.50 or newer.
 - Consumption and rate on fabric and trim rows take four decimals.
 - Demo data now includes two costed styles with their Operation Bulletins,

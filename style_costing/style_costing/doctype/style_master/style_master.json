@@ -56,11 +56,6 @@
   "style_component",
   "size_details",
   "size",
-  "techpack_tab",
-  "techpack_details",
-  "buyer_instruction",
-  "techpack_table",
-  "techpack_preview",
   "bom_tab",
   "sales_target_details_section",
   "cost_price_our",
@@ -91,6 +86,25 @@
   "manufacturing_cost",
   "other_cost",
   "costing_table",
+  "smv_tab",
+  "smv_details",
+  "smv_table",
+  "value_addition_details",
+  "value_addition",
+  "logistics_details",
+  "incentive_cost",
+  "markup_tab",
+  "sales_price_markup_section",
+  "markup",
+  "column_break_markup",
+  "increment_by",
+  "markup_differences_section",
+  "markup_differences",
+  "techpack_tab",
+  "techpack_details",
+  "buyer_instruction",
+  "techpack_table",
+  "techpack_preview",
   "marker_tab",
   "design_and_marker_details",
   "attach_design",
@@ -101,20 +115,6 @@
   "marker_details_section",
   "marker_table",
   "marker_preview",
-  "smv_tab",
-  "smv_details",
-  "smv_table",
-  "value_addition_tab",
-  "value_addition_details",
-  "value_addition",
-  "logistics_tab",
-  "logistics_details",
-  "incentive_cost",
-  "markup_tab",
-  "sales_price_markup_section",
-  "markup",
-  "increment_by",
-  "markup_differences",
   "lab_test_tab",
   "lab_test_template_details",
   "template_table",
@@ -398,31 +398,6 @@
    "options": "Size Data"
   },
   {
-   "fieldname": "techpack_tab",
-   "fieldtype": "Tab Break",
-   "label": "Techpack"
-  },
-  {
-   "fieldname": "techpack_details",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "buyer_instruction",
-   "fieldtype": "Text",
-   "label": "Buyer Instruction"
-  },
-  {
-   "fieldname": "techpack_table",
-   "fieldtype": "Table",
-   "label": "Techpack",
-   "options": "Techpack Table"
-  },
-  {
-   "fieldname": "techpack_preview",
-   "fieldtype": "HTML",
-   "label": "Tech Pack Preview"
-  },
-  {
    "fieldname": "bom_tab",
    "fieldtype": "Tab Break",
    "label": "BOM"
@@ -481,8 +456,7 @@
   },
   {
    "fieldname": "fabric_html_guidelines",
-   "fieldtype": "HTML",
-   "options": "<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "fabric_table",
@@ -526,8 +500,7 @@
   },
   {
    "fieldname": "trims_html_guidelines",
-   "fieldtype": "HTML",
-   "options": "<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "trims_table",
@@ -596,6 +569,107 @@
    "label": " Style Costing"
   },
   {
+   "fieldname": "smv_tab",
+   "fieldtype": "Tab Break",
+   "label": "Production & Incentives"
+  },
+  {
+   "fieldname": "smv_details",
+   "fieldtype": "Section Break",
+   "label": "SMV Details"
+  },
+  {
+   "fieldname": "smv_table",
+   "fieldtype": "Table",
+   "label": "SMV",
+   "options": "SMV Table"
+  },
+  {
+   "fieldname": "value_addition_details",
+   "fieldtype": "Section Break",
+   "label": "Value Addition Details"
+  },
+  {
+   "fieldname": "value_addition",
+   "fieldtype": "Table",
+   "label": "Value Addition",
+   "options": "Value Addition Style"
+  },
+  {
+   "fieldname": "logistics_details",
+   "fieldtype": "Section Break",
+   "label": "Logistics Details"
+  },
+  {
+   "fieldname": "incentive_cost",
+   "fieldtype": "Table",
+   "label": "Incentive Cost",
+   "options": "Incentive Cost"
+  },
+  {
+   "fieldname": "markup_tab",
+   "fieldtype": "Tab Break",
+   "label": "Sales Price Markup"
+  },
+  {
+   "fieldname": "sales_price_markup_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Price Markup"
+  },
+  {
+   "default": "0",
+   "fieldname": "markup",
+   "fieldtype": "Float",
+   "label": "Markup",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_markup",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "increment_by",
+   "fieldtype": "Float",
+   "label": "Increment By",
+   "precision": "2"
+  },
+  {
+   "fieldname": "markup_differences_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "markup_differences",
+   "fieldtype": "Table",
+   "label": "Markup Differences",
+   "options": "Sale Price Markup"
+  },
+  {
+   "fieldname": "techpack_tab",
+   "fieldtype": "Tab Break",
+   "label": "Techpack"
+  },
+  {
+   "fieldname": "techpack_details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "buyer_instruction",
+   "fieldtype": "Text",
+   "label": "Buyer Instruction"
+  },
+  {
+   "fieldname": "techpack_table",
+   "fieldtype": "Table",
+   "label": "Techpack",
+   "options": "Techpack Table"
+  },
+  {
+   "fieldname": "techpack_preview",
+   "fieldtype": "HTML",
+   "label": "Tech Pack Preview"
+  },
+  {
    "fieldname": "marker_tab",
    "fieldtype": "Tab Break",
    "label": "Marker"
@@ -646,84 +720,6 @@
    "label": "Marker Preview"
   },
   {
-   "fieldname": "smv_tab",
-   "fieldtype": "Tab Break",
-   "label": "SMV / Production Cost"
-  },
-  {
-   "fieldname": "smv_details",
-   "fieldtype": "Section Break",
-   "label": "SMV Details"
-  },
-  {
-   "fieldname": "smv_table",
-   "fieldtype": "Table",
-   "label": "SMV",
-   "options": "SMV Table"
-  },
-  {
-   "fieldname": "value_addition_tab",
-   "fieldtype": "Tab Break",
-   "label": "Value Addition"
-  },
-  {
-   "fieldname": "value_addition_details",
-   "fieldtype": "Section Break",
-   "label": "Value Addition Details"
-  },
-  {
-   "fieldname": "value_addition",
-   "fieldtype": "Table",
-   "label": "Value Addition",
-   "options": "Value Addition Style"
-  },
-  {
-   "fieldname": "logistics_tab",
-   "fieldtype": "Tab Break",
-   "label": "Logistics & Incentive Cost"
-  },
-  {
-   "fieldname": "logistics_details",
-   "fieldtype": "Section Break",
-   "label": "Logistics Details"
-  },
-  {
-   "fieldname": "incentive_cost",
-   "fieldtype": "Table",
-   "label": "Incentive Cost",
-   "options": "Incentive Cost"
-  },
-  {
-   "fieldname": "markup_tab",
-   "fieldtype": "Tab Break",
-   "label": "Sales Price Markup"
-  },
-  {
-   "fieldname": "sales_price_markup_section",
-   "fieldtype": "Section Break",
-   "label": "Sales Price Markup"
-  },
-  {
-   "default": "0",
-   "fieldname": "markup",
-   "fieldtype": "Float",
-   "label": "Markup",
-   "precision": "2"
-  },
-  {
-   "default": "0",
-   "fieldname": "increment_by",
-   "fieldtype": "Float",
-   "label": "Increment By",
-   "precision": "2"
-  },
-  {
-   "fieldname": "markup_differences",
-   "fieldtype": "Table",
-   "label": "Markup Differences",
-   "options": "Sale Price Markup"
-  },
-  {
    "fieldname": "lab_test_tab",
    "fieldtype": "Tab Break",
    "label": "Lab Test"
@@ -759,7 +755,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-08 10:00:00.000000",
+ "modified": "2026-12-08 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",

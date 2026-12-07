@@ -7,35 +7,34 @@
  "engine": "InnoDB",
  "field_order": [
   "material_section",
-  "panel",
   "fabric_name",
   "fabric_data_name",
+  "panel",
   "description",
   "category",
   "material_column_1",
+  "classification",
+  "item_size",
   "remarks",
-  "hs_code",
-  "component",
   "material_column_2",
+  "component",
   "required_for",
   "position",
   "item_color",
   "quantity_section",
   "garment_qty",
-  "consumption",
-  "consumption_buyer",
   "unit",
   "quantity_column_1",
-  "item_size",
-  "purchase_extra",
+  "consumption",
+  "consumption_buyer",
   "production_extra",
   "quantity_column_2",
   "garment_wastage",
+  "purchase_extra",
   "sample_qty",
   "total_req_qty",
   "total_reqd_qty_buyer",
   "purchase_section",
-  "classification",
   "fabric_type",
   "nominated_or_self",
   "purchase_column_1",
@@ -76,14 +75,6 @@
    "label": "Material"
   },
   {
-   "fieldname": "panel",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Panel",
-   "sticky": 1,
-   "width": "100px"
-  },
-  {
    "columns": 7,
    "fieldname": "fabric_name",
    "fieldtype": "Link",
@@ -99,8 +90,14 @@
    "in_list_view": 1,
    "label": "Fabric Name",
    "read_only": 1,
-   "sticky": 1,
    "width": "200px"
+  },
+  {
+   "fieldname": "panel",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Panel",
+   "width": "100px"
   },
   {
    "fieldname": "description",
@@ -120,6 +117,21 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "classification",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Classification",
+   "options": "Classification",
+   "width": "160px"
+  },
+  {
+   "fieldname": "item_size",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Fabric Width",
+   "width": "160px"
+  },
+  {
    "fieldname": "remarks",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -127,11 +139,8 @@
    "width": "200px"
   },
   {
-   "fieldname": "hs_code",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "HS Code",
-   "width": "160px"
+   "fieldname": "material_column_2",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "component",
@@ -139,10 +148,6 @@
    "in_list_view": 1,
    "label": "Component",
    "width": "140px"
-  },
-  {
-   "fieldname": "material_column_2",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "required_for",
@@ -179,6 +184,18 @@
    "width": "120px"
   },
   {
+   "fieldname": "unit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Consumption UOM",
+   "options": "UOM",
+   "width": "160px"
+  },
+  {
+   "fieldname": "quantity_column_1",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "consumption",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -193,33 +210,6 @@
    "in_list_view": 1,
    "label": "Consumption (Buyer)",
    "precision": "4"
-  },
-  {
-   "fieldname": "unit",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Item UOM",
-   "options": "UOM",
-   "width": "160px"
-  },
-  {
-   "fieldname": "quantity_column_1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "item_size",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Fabric Width",
-   "width": "160px"
-  },
-  {
-   "fieldname": "purchase_extra",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Purchase Extra (%)",
-   "precision": "2",
-   "width": "168px"
   },
   {
    "fieldname": "production_extra",
@@ -240,6 +230,14 @@
    "label": "Garment Wastage (%)",
    "precision": "2",
    "width": "176px"
+  },
+  {
+   "fieldname": "purchase_extra",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Purchase Extra (%)",
+   "precision": "2",
+   "width": "168px"
   },
   {
    "fieldname": "sample_qty",
@@ -273,14 +271,6 @@
    "label": "Purchase"
   },
   {
-   "fieldname": "classification",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Classification",
-   "options": "Classification",
-   "width": "160px"
-  },
-  {
    "fieldname": "fabric_type",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -304,10 +294,8 @@
   {
    "fieldname": "fabric_supplier_name",
    "fieldtype": "Link",
-   "in_list_view": 1,
    "label": "Fabric Supplier Name",
-   "options": "Supplier",
-   "width": "220px"
+   "options": "Supplier"
   },
   {
    "fieldname": "rate_our",
@@ -372,9 +360,7 @@
   {
    "fieldname": "fabric_require_date",
    "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Fabric Require Date",
-   "width": "176px"
+   "label": "Fabric Require Date"
   },
   {
    "fieldname": "transport_mode",
@@ -517,7 +503,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 10:00:00.000000",
+ "modified": "2026-12-08 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Fabric",

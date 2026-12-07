@@ -3,6 +3,7 @@
 """End-to-end checks for the v13 -> v16 port of Style Master."""
 
 import json
+import re
 import os
 
 import frappe
@@ -155,7 +156,7 @@ class TestStyleMaster(IntegrationTestCase):
 	def test_style_master_uses_native_tabs(self):
 		"""The v13 jQuery tab overlay is replaced by real Tab Break fields."""
 		tabs = [f.label for f in frappe.get_meta("Style Master").fields if f.fieldtype == "Tab Break"]
-		self.assertEqual(len(tabs), 9, f"{tabs}")
+		self.assertEqual(len(tabs), 7, f"{tabs}")
 		self.assertEqual(tabs[0], "Style Details")
 
 	def test_amended_from_points_at_own_doctype(self):
@@ -353,17 +354,17 @@ class TestStyleMaster(IntegrationTestCase):
 
 	def test_fabric_and_trims_use_the_standard_grid(self):
 		meta = frappe.get_meta("Style Master")
-		for table, sticky in (
-			("fabric_table", ["panel", "fabric_name", "fabric_data_name"]),
-			("trims_table", ["trim_name", "trim_data_name", "category"]),
+		for table, first, code in (
+			("fabric_table", ["fabric_name", "fabric_data_name", "panel"], "fabric_name"),
+			("trims_table", ["trim_name", "trim_data_name", "category"], "trim_name"),
 		):
 			self.assertFalse(meta.get_field(table).hidden)
 			child = frappe.get_meta(meta.get_field(table).options)
 			self.assertTrue(child.editable_grid)
 			columns = [f for f in child.fields if f.in_list_view and not f.hidden]
-			# the fixed columns are the first three, so they stay together on the left
-			self.assertEqual([f.fieldname for f in columns[:3]], sticky)
-			self.assertEqual([f.fieldname for f in columns if f.sticky], sticky)
+			self.assertEqual([f.fieldname for f in columns[:3]], first)
+			# only the item code stays fixed while the table scrolls sideways
+			self.assertEqual([f.fieldname for f in columns if f.sticky], [code])
 			self.assertTrue(all(f.width for f in columns))
 			for fieldname in ("consumption", "rate_our"):
 				self.assertEqual(child.get_field(fieldname).precision, "4")
@@ -371,8 +372,58 @@ class TestStyleMaster(IntegrationTestCase):
 				[f.label for f in child.fields if f.fieldtype == "Section Break"],
 				["Material", "Quantity", "Purchase", "Logistics", "Tax and Totals"],
 			)
-			# column colours moved to the stylesheet; a description would show under the field
+			# a description would show under the field on the row form
 			self.assertFalse([f.fieldname for f in child.fields if f.description])
+
+	def test_fabric_row_layout(self):
+		fabric = frappe.get_meta("Fabric")
+		order = [f.fieldname for f in fabric.fields if not f.hidden]
+		def section(start, end):
+			return order[order.index(start) + 1 : order.index(end)]
+
+		# what the fabric is: its role and width sit with it
+		self.assertEqual(
+			section("material_section", "quantity_section"),
+			["fabric_name", "fabric_data_name", "panel", "description", "material_column_1",
+				"classification", "item_size", "remarks", "material_column_2",
+				"component", "required_for", "position", "item_color"],
+		)
+		self.assertEqual(
+			section("quantity_section", "purchase_section"),
+			["garment_qty", "unit", "quantity_column_1", "consumption", "production_extra", "quantity_column_2",
+				"garment_wastage", "purchase_extra", "total_req_qty"],
+		)
+		for doctype in ("Fabric", "Trims"):
+			self.assertEqual(frappe.get_meta(doctype).get_field("unit").label, "Consumption UOM")
+		# on the row form, not in the table
+		for fieldname in ("fabric_supplier_name", "fabric_require_date"):
+			self.assertIn(fieldname, order)
+			self.assertFalse(fabric.get_field(fieldname).in_list_view)
+		for doctype in ("Fabric", "Trims"):
+			self.assertFalse(frappe.get_meta(doctype).get_field("hs_code"))
+
+	def test_field_guide_names_only_fields_that_exist(self):
+		with open(frappe.get_app_path("style_costing", "public", "js", "style_form.js")) as f:
+			guide = f.read().split("const FIELD_OWNERS = {", 1)[1].split("\n};", 1)[0]
+		for doctype, block in zip(("Fabric", "Trims"), guide.split("Trims: [")):
+			meta = frappe.get_meta(doctype)
+			fieldnames = [name for name in re.findall(r"'([a-z_]+)'", block)]
+			self.assertIn("consumption", fieldnames)
+			self.assertEqual([name for name in fieldnames if not meta.get_field(name)], [], doctype)
+		# the colour key is gone from the form
+		for fieldname in ("fabric_html_guidelines", "trims_html_guidelines"):
+			self.assertFalse(frappe.get_meta("Style Master").get_field(fieldname).options)
+
+	def test_cost_rows_open_in_three_columns(self):
+		for doctype in ("Manufacturing Cost", "Other Cost"):
+			columns = [[]]
+			for field in frappe.get_meta(doctype).fields:
+				if field.fieldtype == "Column Break":
+					columns.append([])
+				elif not field.hidden:
+					columns[-1].append(field.fieldname)
+			self.assertEqual(len(columns), 3, doctype)
+			self.assertTrue(all(columns), f"{doctype}: {columns}")
 
 	def test_costed_style_notifies_the_costing_manager(self):
 		self.addCleanup(_set_setting, "enable_approval_workflow", 0)
@@ -685,6 +736,24 @@ class TestStyleMaster(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Style Master", style.name, "lead_time_days"), 90)
 		html = frappe.get_print("Style Master", style.name, print_format="Style Costing Sheet")
 		self.assertIn("90", html.split("Lead Days:", 1)[1].split("Size Series:", 1)[0])
+
+	def test_style_master_tabs(self):
+		fields = frappe.get_meta("Style Master").fields
+		self.assertEqual(
+			[f.label for f in fields if f.fieldtype == "Tab Break"],
+			["Style Details", "BOM", "Production & Incentives", "Sales Price Markup", "Techpack", "Marker", "Lab Test"],
+		)
+		order = [f.fieldname for f in fields]
+		# the three merged tables sit on the one tab, ahead of the markup tab
+		tab = order[order.index("smv_tab") : order.index("markup_tab")]
+		for table in ("smv_table", "value_addition", "incentive_cost"):
+			self.assertIn(table, tab)
+		# Markup and Increment By share a row; the table below keeps the full width
+		start = order.index("markup")
+		self.assertEqual(
+			order[start : start + 5],
+			["markup", "column_break_markup", "increment_by", "markup_differences_section", "markup_differences"],
+		)
 
 	def test_buyer_instruction_sits_above_the_tech_pack(self):
 		order = [f.fieldname for f in frappe.get_meta("Style Master").fields]

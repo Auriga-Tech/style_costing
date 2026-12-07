@@ -125,7 +125,6 @@ function fillBomItemDetails(frm, bom, cdt, cdn){
 		const values = {
 			[bom.item_name]: item.item_name,
 			category: item.item_group,
-			hs_code: item.gst_hsn_code || item.customs_tariff_number,
 			description: item[bom.composition],
 			unit: item.stock_uom,
 		};
@@ -136,6 +135,76 @@ function fillBomItemDetails(frm, bom, cdt, cdn){
 			}
 		}
 		frappe.model.set_value(cdt, cdn, values);
+	});
+}
+
+// The Panel column is only there for a style that is made in panels. The field
+// is hidden on this style's own copy, which also carries its dropdown choices.
+// Redrawing a table throws away the cell being edited, so only do it when the
+// style or the answer changes.
+function showPanelColumn(frm, tables){
+	const hidden = frm.doc.is_panel ? 0 : 1;
+	const state = `${frm.docname}:${hidden}`;
+	tables.forEach((table) => {
+		const grid = frm.fields_dict[table].grid;
+		grid.get_docfield('panel').hidden = hidden;
+		if(grid.panel_column_state !== state){
+			grid.panel_column_state = state;
+			grid.reset_grid();
+		}
+	});
+}
+
+// Which department usually fills in which field of a fabric or trim row. It is
+// only a guide, shown by the ? button above each table.
+const FIELD_OWNERS = {
+	Fabric: [
+		['Merchandiser', ['fabric_name', 'panel', 'classification', 'remarks', 'component', 'required_for',
+			'position', 'garment_qty', 'purchase_extra', 'production_extra', 'garment_wastage', 'transport_mode']],
+		['CAD', ['consumption', 'unit', 'item_size']],
+		['Fabric Team / Purchase', ['fabric_type', 'nominated_or_self', 'fabric_supplier_name', 'rate_our', 'amount_our']],
+		['T&A', ['fabric_require_date']],
+		['Logistics', ['insurance_amt', 'freight_based_on', 'freight_with_gst', 'import_duty', 'handling_charges']],
+		['Tax', ['gst_percent']],
+	],
+	Trims: [
+		['Merchandiser', ['trim_name', 'remarks', 'component', 'required_for', 'panel', 'trims_qty', 'item_color',
+			'per_garment', 'purchase_extra', 'production_extra', 'trims_wastage', 'transport_mode']],
+		['CAD', ['consumption', 'unit', 'item_size']],
+		['Fabric Team / Purchase', ['trims_type', 'nominated_or_self', 'trims_supplier_name', 'rate_our', 'amount_our']],
+		['T&A', ['trims_required_date']],
+		['Logistics', ['insurance_amt', 'freight_based_on', 'freight_with_gst', 'import_duty', 'handling_charges']],
+		['Tax', ['gst_percent']],
+	],
+};
+
+function addFieldGuides(frm){
+	[['fabric_html_guidelines', 'Fabric'], ['trims_html_guidelines', 'Trims']].forEach(([fieldname, doctype]) => {
+		const title = __('Who fills which field');
+		const $button = $(`<button type="button" class="btn btn-xs btn-default">
+				${frappe.utils.icon('circle-question-mark', 'sm')}
+			</button>`)
+			.attr({title: title, 'aria-label': title})
+			.on('click', () => showFieldGuide(doctype));
+		frm.get_field(fieldname).$wrapper.empty().append($('<div class="smc-column-guide"></div>').append($button));
+	});
+}
+
+function showFieldGuide(doctype){
+	const cell = (tag, value) => `<${tag}>${frappe.utils.escape_html(value)}</${tag}>`;
+	const rows = FIELD_OWNERS[doctype].map(([department, fields]) => {
+		const labels = fields.map((field) => frappe.meta.get_docfield(doctype, field))
+			.filter((df) => df && !df.hidden)
+			.map((df) => __(df.label));
+		return `<tr>${cell('td', __(department))}${cell('td', labels.join(', '))}</tr>`;
+	});
+	frappe.msgprint({
+		title: __('Who fills which field'),
+		wide: true,
+		message: `<table class="table table-bordered">
+				<thead><tr>${cell('th', __('Department'))}${cell('th', __('Fields'))}</tr></thead>
+				<tbody>${rows.join('')}</tbody>
+			</table>`,
 	});
 }
 
@@ -201,6 +270,7 @@ style_costing.style_form = {
 
 		frm.trigger('loadComponentSelectOptions');
 		frm.trigger('loadPanelSelectOptions');
+		addFieldGuides(frm);
 	},
 	onload: function(frm) {
 		frm.roundDecimal = (num, decimalPlaces = 0) => {
@@ -662,11 +732,16 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 	
 		style_costing.on_child("Fabric", bomRowHandlers(BOM_TABLES.fabric));
 		style_costing.on_child("Trims", bomRowHandlers(BOM_TABLES.trims));
+		// a new row can arrive already holding a name, so watch the rows as well
 		style_costing.on_child("Panel", {
 			panel_name: (frm) => frm.trigger('loadPanelSelectOptions'),
+			panel_table_add: (frm) => frm.trigger('loadPanelSelectOptions'),
+			panel_table_remove: (frm) => frm.trigger('loadPanelSelectOptions'),
 		});
 		style_costing.on_child("Style Component", {
 			component_name: (frm) => frm.trigger('loadComponentSelectOptions'),
+			style_component_add: (frm) => frm.trigger('loadComponentSelectOptions'),
+			style_component_remove: (frm) => frm.trigger('loadComponentSelectOptions'),
 		});
 
 		  style_costing.on_child('Marker Table',{
@@ -1166,6 +1241,7 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 	},
 	loadPanelSelectOptions:function(frm){
 		let table_arr = ['fabric_table','trims_table'];
+		showPanelColumn(frm, table_arr);
 
 		if(typeof table_arr !== 'undefined'){
 			let panel = [];

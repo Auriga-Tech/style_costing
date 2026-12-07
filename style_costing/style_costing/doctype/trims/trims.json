@@ -13,7 +13,6 @@
   "description",
   "material_column_1",
   "remarks",
-  "hs_code",
   "component",
   "required_for",
   "material_column_2",
@@ -92,7 +91,6 @@
    "in_list_view": 1,
    "label": "Trim Name",
    "read_only": 1,
-   "sticky": 1,
    "width": "200px"
   },
   {
@@ -100,7 +98,6 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Category",
-   "sticky": 1,
    "width": "120px"
   },
   {
@@ -120,11 +117,6 @@
    "in_list_view": 1,
    "label": "Remarks",
    "width": "200px"
-  },
-  {
-   "fieldname": "hs_code",
-   "fieldtype": "Data",
-   "label": "HS Code"
   },
   {
    "fieldname": "component",
@@ -212,7 +204,7 @@
    "fieldname": "unit",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Unit",
+   "label": "Consumption UOM",
    "options": "UOM",
    "width": "160px"
   },
@@ -539,7 +531,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 10:00:00.000000",
+ "modified": "2026-12-08 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Trims",

@@ -8,9 +8,11 @@
  "field_order": [
   "cost_head",
   "based_on",
+  "column_break_1",
   "charge_on",
   "percent_our",
   "percent_buyer",
+  "column_break_2",
   "rate_our",
   "rate_buyer",
   "currency",
@@ -30,6 +32,10 @@
    "in_list_view": 1,
    "label": "Based On",
    "options": "Rate\nPercentage"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "charge_on",
@@ -54,6 +60,10 @@
    "in_list_view": 1,
    "label": "% (Buyer)",
    "precision": "2"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -91,7 +101,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Other Cost",
