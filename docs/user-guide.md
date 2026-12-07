@@ -214,14 +214,24 @@ appear when you do.
 ### Tab 3 — BOM (where the costing happens)
 
 1. Enter the **Sales Price Target**: the price per piece you are aiming for.
-2. In the **Fabric** grid, add a row for each fabric: pick the fabric, enter the
+2. In the **Fabric** table, add a row for each fabric: pick the fabric, enter the
    consumption per garment and the rate. Extras, wastage, freight, duty and tax
    are optional columns on the same row.
-3. In the **Trims** grid, do the same for each trim.
+3. In the **Trims** table, do the same for each trim.
 4. In **Manufacturing Cost**, add your making costs, for example cutting,
    stitching and finishing.
 5. In **Other Cost**, add overheads, commission and similar charges. Your
    default cost heads are already there.
+
+**Working in the Fabric and Trims tables**
+
+- The first three columns stay in place while you scroll sideways.
+- The **pencil** at the end of a row opens that row as a form, grouped into
+  Material, Quantity, Purchase, Logistics, and Tax and Totals.
+- Drag the edge of a column heading to make it wider or narrower. The **gear**
+  above the pencils chooses columns. Both are remembered for you.
+- Heading colours show which department fills in the column.
+- Consumption and rate take up to four decimals.
 
 As you type, the **costing sheet** at the bottom updates:
 

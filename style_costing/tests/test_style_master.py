@@ -351,6 +351,29 @@ class TestStyleMaster(IntegrationTestCase):
 		self.assertEqual(meta.get_field("size_details").label, "Size Details")
 		self.assertFalse(meta.get_field("size").label)
 
+	def test_fabric_and_trims_use_the_standard_grid(self):
+		meta = frappe.get_meta("Style Master")
+		for table, sticky in (
+			("fabric_table", ["panel", "fabric_name", "fabric_data_name"]),
+			("trims_table", ["trim_name", "trim_data_name", "category"]),
+		):
+			self.assertFalse(meta.get_field(table).hidden)
+			child = frappe.get_meta(meta.get_field(table).options)
+			self.assertTrue(child.editable_grid)
+			columns = [f for f in child.fields if f.in_list_view and not f.hidden]
+			# the fixed columns are the first three, so they stay together on the left
+			self.assertEqual([f.fieldname for f in columns[:3]], sticky)
+			self.assertEqual([f.fieldname for f in columns if f.sticky], sticky)
+			self.assertTrue(all(f.width for f in columns))
+			for fieldname in ("consumption", "rate_our"):
+				self.assertEqual(child.get_field(fieldname).precision, "4")
+			self.assertEqual(
+				[f.label for f in child.fields if f.fieldtype == "Section Break"],
+				["Material", "Quantity", "Purchase", "Logistics", "Tax and Totals"],
+			)
+			# column colours moved to the stylesheet; a description would show under the field
+			self.assertFalse([f.fieldname for f in child.fields if f.description])
+
 	def test_costed_style_notifies_the_costing_manager(self):
 		self.addCleanup(_set_setting, "enable_approval_workflow", 0)
 		_set_setting("enable_approval_workflow", 1)

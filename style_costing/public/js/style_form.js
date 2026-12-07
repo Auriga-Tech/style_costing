@@ -21,6 +21,124 @@ style_costing.on_child = function (doctype, handlers) {
 	frappe.ui.form.on(doctype, handlers);
 };
 
+// The Fabric and Trims tables on the BOM tab are Frappe's own child tables.
+// These say what differs between the two, and which entries move which figures.
+const BOM_TABLES = {
+	fabric: {
+		table: 'fabric_table',
+		item: 'fabric_name',
+		item_name: 'fabric_data_name',
+		composition: 'composition',
+		source: 'fabric_type',
+		pieces: 'garment_qty',
+		calculate_qty: 'calulateFabricTableTotalRowQty',
+		calculate_amount: 'calculateFabricTableTotalRow',
+		process_route: (frm) => frm.setupFabricProcessRoute(frm),
+	},
+	trims: {
+		table: 'trims_table',
+		item: 'trim_name',
+		item_name: 'trim_data_name',
+		composition: 'trim_composition',
+		source: 'trims_type',
+		pieces: 'trims_qty',
+		calculate_qty: 'calulateTrimsTableTotalRowQty',
+		calculate_amount: 'calculateTrimsTableTotalRow',
+		process_route: (frm) => setupTrimProcessRoute(frm),
+	},
+};
+const BOM_QTY_FIELDS = ['garment_qty', 'trims_qty', 'consumption', 'consumption_buyer', 'purchase_extra',
+	'production_extra', 'garment_wastage', 'trims_wastage', 'sample_qty'];
+// the amount also follows pieces per garment (trims) and the source, which
+// decides whether import charges apply
+const BOM_PRICE_FIELDS = ['rate_our', 'rate_buyer', 'insurance_amt', 'freight_based_on', 'freight_with_gst',
+	'import_duty', 'handling_charges', 'gst_percent', 'per_garment', 'fabric_type', 'trims_type'];
+const BOM_RESULT_FIELDS = ['total_req_qty', 'total_req_qty_buyer', 'total_reqd_qty_buyer', 'amount_our',
+	'amount_buyer', 'freight_amt', 'import_duty_amt', 'gst_amt', 'total_amt', 'total_amt_buyer',
+	'per_piece_value', 'per_piece_value_buyer'];
+
+function bomRowHandlers(bom){
+	const handlers = {
+		form_render: function(frm){
+			frm.trigger('loadComponentSelectOptions');
+			frm.trigger('loadPanelSelectOptions');
+		},
+		[`${bom.table}_add`]: (frm, cdt, cdn) => startBomRow(frm, bom, cdt, cdn),
+		[`${bom.table}_remove`]: (frm) => bomRowsChanged(frm),
+		[bom.item]: (frm, cdt, cdn) => fillBomItemDetails(frm, bom, cdt, cdn),
+	};
+	BOM_QTY_FIELDS.forEach((field) => {
+		handlers[field] = (frm, cdt, cdn) => recalculateBomRow(frm, bom, cdt, cdn, true);
+	});
+	BOM_PRICE_FIELDS.forEach((field) => {
+		handlers[field] = (frm, cdt, cdn) => recalculateBomRow(frm, bom, cdt, cdn, false);
+	});
+	handlers[bom.source] = (frm, cdt, cdn) => {
+		recalculateBomRow(frm, bom, cdt, cdn, false);
+		bom.process_route(frm);
+	};
+	return handlers;
+}
+
+function refreshBomCells(frm, bom, cdn, fields){
+	const grid_row = frm.fields_dict[bom.table].grid.grid_rows_by_docname[cdn];
+	if(grid_row) fields.forEach((field) => grid_row.refresh_field(field));
+}
+
+// A new row starts empty, not undefined, so the arithmetic reads a blank as
+// zero, and takes the style's garment quantity.
+function startBomRow(frm, bom, cdt, cdn){
+	const row = locals[cdt][cdn];
+	frappe.get_meta(cdt).fields.forEach((df) => {
+		if(df.in_list_view && !df.hidden && row[df.fieldname] === undefined) row[df.fieldname] = null;
+	});
+	if(!row[bom.pieces]) row[bom.pieces] = frm.doc.garment_qty;
+	refreshBomCells(frm, bom, cdn, [bom.pieces]);
+	frm.trigger('loadComponentSelectOptions');
+	frm.trigger('loadPanelSelectOptions');
+	// a duplicated row arrives filled in
+	if(row[bom.item]) bomRowsChanged(frm);
+}
+
+function bomRowsChanged(frm){
+	syncLabTemplateRows(frm);
+	frm.getCostingTable(frm);
+}
+
+function recalculateBomRow(frm, bom, cdt, cdn, quantity_changed){
+	const row = locals[cdt][cdn];
+	if(quantity_changed) frm[bom.calculate_qty](row);
+	frm[bom.calculate_amount](row);
+	refreshBomCells(frm, bom, cdn, BOM_RESULT_FIELDS);
+	frm.getCostingTable(frm);
+}
+
+function fillBomItemDetails(frm, bom, cdt, cdn){
+	const code = locals[cdt][cdn][bom.item];
+	bomRowsChanged(frm);
+	if(!code) return;
+	const picked_doc = frm.docname;
+	frappe.db.get_doc('Item', code).then((item) => {
+		// the style or the pick may have changed while the item was on its way
+		const row = (locals[cdt] || {})[cdn];
+		if(frm.docname !== picked_doc || !row || row[bom.item] !== code) return;
+		const values = {
+			[bom.item_name]: item.item_name,
+			category: item.item_group,
+			hs_code: item.gst_hsn_code || item.customs_tariff_number,
+			description: item[bom.composition],
+			unit: item.stock_uom,
+		};
+		if(item.is_nominated == 1){
+			values.nominated_or_self = 'Nominated';
+			if(bom.table === 'fabric_table' && (item.supplier_items || []).length){
+				values.fabric_supplier_name = item.supplier_items[0].supplier;
+			}
+		}
+		frappe.model.set_value(cdt, cdn, values);
+	});
+}
+
 style_costing.style_form = {
 	refresh:function(frm){
 		if(!frm.is_new() && frm.doc.docstatus < 2){
@@ -81,39 +199,9 @@ style_costing.style_form = {
 		// loadTechpack(frm); // load techpack when refresh or when load
 		// loadFabricTable(frm);
 
-		Object.keys(frm.html_datatable_arr).forEach(function(value, index, array){
-            frm.get_docwise_columns(value); // setup table columns
-            setTimeout(function(){
-                frm.setupDataTable(value, index, array); 
-            },2000);            
-        });
+		frm.trigger('loadComponentSelectOptions');
+		frm.trigger('loadPanelSelectOptions');
 	},
-	updateCoreTable: function (frm){
-        if(frm.process_route_settings > 0){
-            frm.setup_process_route_data(frm);
-            frm.process_route_settings = 0;
-        }
-        let htmlTableData = frm.datatable[frm.setuptablename].datamanager.data;
-        let doctable = frm.html_datatable_arr[frm.setuptablename]['table'];
-        // Rebuild the child table from the grid. The grid's rows can be plain
-        // objects (a row just added), which clear_table cannot take, so drop
-        // the old list first. htmlTableData still holds the grid's own rows.
-        frm.doc[doctable] = [];
-        frm.clear_table(doctable);
-        htmlTableData.forEach(function(eh){
-            let row = frm.add_child(doctable, eh);
-        });
-        frm.refresh_field(doctable);
-
-        if(doctable == 'fabric_table' || doctable == 'trims_table'){
-            syncLabTemplateRows(frm);
-        }
-
-        if(frm.executeCosting > 0){
-            frm.getCostingTable(frm);
-            frm.executeCosting = 0;
-          }
-    },
 	onload: function(frm) {
 		frm.roundDecimal = (num, decimalPlaces = 0) => {
             num = Math.round(num + "e" + decimalPlaces);
@@ -162,32 +250,6 @@ style_costing.style_form = {
 			}
 		});
 
-		frm.process_route_settings = 0; // for display settings.
-        frm.datatable = {}	
-        frm.datatable_columns = {};
-        frm.html_datatable_arr = {
-            'fabric':{
-                'doctypeKey':'fabric',
-                'table':'fabric_table',
-                'doctype':'Fabric',
-                'html_table':'fabric_html_table',
-                'table_buttons':'fabric_table_buttons'
-            },
-            'trims':{
-                'doctypeKey':'trims',
-                'table':'trims_table',
-                'doctype':'Trims',
-                'html_table':'trims_html_table',
-                'table_buttons':'trims_table_buttons'
-            },
-        }
-        
-        frm.blank_row = false;			
-		
-		let sidebar_toggle = $('.page-head').find('.sidebar-toggle-btn');
-		sidebar_toggle.click(()=>{
-			// frm.datatable.refresh(frm.datatable.datamanager.data);
-		})
         /**
          * function to calculate the total amount on row basis data
          */
@@ -280,8 +342,6 @@ style_costing.style_form = {
 
             row.per_piece_value_buyer = frm.round(per_piece_value_buyer, 2);
 
-            frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
-
         }
         /**
         * function to calculate total qty on row basis data
@@ -321,8 +381,6 @@ style_costing.style_form = {
             rowData.total_req_qty = frm.round(total_req_qty, 2);
             if(typeof rowData.total_reqd_qty_buyer !== 'undefined')
                 rowData.total_reqd_qty_buyer = frm.round(total_reqd_qty_buyer, 2);
-            
-            frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
         }
 
         /**
@@ -418,9 +476,6 @@ style_costing.style_form = {
 	let per_piece_value_buyer = (total_amt_buyer / row.trims_qty);
 
 	row.per_piece_value_buyer = frm.round(per_piece_value_buyer, 2);
-
-	frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
-
 }
 /**
  * For Trims table
@@ -462,516 +517,9 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 
 	row.total_req_qty = frm.round(total_req_qty, 2);
 	row.total_req_qty_buyer = frm.round(total_req_qty_buyer, 2);
-
-	frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);
 }
 
 		
-		frm.load_datatable = function (data) {
-           let dynamic_html_table = frm.html_datatable_arr[frm.setuptablename]['html_table']; // html field
-           let dynamic_doctype_field = frm.html_datatable_arr[frm.setuptablename]['table']; // doctype table field name
-           let dynamic_doctype_table = frm.setuptablename; // doctype table name
-		  frm.$child_wrapper = frm.fields_dict[dynamic_html_table].$wrapper;
-		  frm.$child_wrapper.empty();
-		  let random_id = Math.floor(Math.random() * 1000000000 + 1);
-		  let $datatable_wrapper = $(
-			`<div class="datatable-wrapper" id="${random_id}">`
-		  );
-          
-          let table_columns = frm.make_columns(dynamic_doctype_table);          
-          table_columns.sort(frm.GetSortOrder("col_sequence"));
-		  frm.$child_wrapper.append($datatable_wrapper);
-		  frm.datatable[dynamic_doctype_table] = new frappe.DataTable($datatable_wrapper.get(0), {
-			columns: table_columns,
-			data: data,
-			getEditor: frm.get_editing_object.bind(frm),
-			cellHeight: 35,
-			width: "auto",
-			layout: 'fixed', // fixed, fluid, ratio
-			// inlineFilters: true,
-			serialNoColumn: true,
-            checkboxColumn: true,
-			noDataMessage: __("No Data"),
-			disableReorderColumn: true,
-			dynamicRowHeight: false,
-			freezeMessage: 'updating...',
-            checkedRows:[],
-            getCheckedRows: ()=>{
-                return this.datatable[dynamic_doctype_table].rowmanager
-                    .getCheckedRows()
-                    .map(i => parseInt(i, 10));
-            },
-            events:{
-                onCheckRow:(row) => {
-                    Object.keys(this.datatable).forEach(function(val,index){
-                        let valarr = frm.datatable[val].rowmanager.getCheckedRows();
-                        if(valarr.length > 0){
-                            frm.setuptablename = val;
-                        }
-                    });
-                    frm.setup_action_buttons(frm.setuptablename);
-                }
-            }
-            
-		});
-        
-        
-        frm.setColorStyle(table_columns);
-        frm.set_listeners(dynamic_doctype_table);
-		  document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
-          frm.refresh_field(dynamic_html_table);
-          frm.datatable[dynamic_doctype_table].refresh();
-		}
-
-        frm.setColorStyle = (table_columns) => {
-            if(table_columns.length > 0){
-                
-                table_columns.forEach(function(columnData, index){                    
-                    if(typeof columnData.docfield.description !== 'undefined' && columnData.docfield.description){                        
-                        index = parseInt(index) + 2;                        
-                        let cellstr = '.dt-cell--col-'+index;                        
-                        let parsedSettings = JSON.parse(columnData.docfield.description);   
-                        if(typeof parsedSettings !== 'undefined' && typeof parsedSettings.backgroundColor !== 'undefined')                     
-                            frm.datatable[frm.setuptablename].style.setStyle(cellstr, {backgroundColor:parsedSettings.backgroundColor});
-                    }
-                })
-            }
-        }
-
-        frm.setup_action_buttons = (dynamic_doctype_table) =>{
-            let checkedRows = frm.datatable[dynamic_doctype_table].options.getCheckedRows();
-            let hidden = 'none';
-            if(checkedRows.length > 0){
-                hidden = '';
-            }
-
-            $('#delete_row_'+dynamic_doctype_table).removeClass('hidden');
-            if(hidden !== ''){
-                $('#delete_row_'+dynamic_doctype_table).addClass('hidden');
-            }
-        }
-        
-        
-		frm.set_listeners = function (dynamic_doctype_table) {
-            $("#delete_row_"+dynamic_doctype_table).on("click",()=>{ 
-                frm.deleteRow(frm,dynamic_doctype_table);            
-            });
-            $("#add_row_"+dynamic_doctype_table).on("click",()=>{ 
-                frm.setuptablename = dynamic_doctype_table;
-                frm.addRow(frm,dynamic_doctype_table);            
-            });
-		}
-		
-
-        frm.get_docwise_columns = function(doctypename) {            
-            frappe.call({
-                method: "style_costing.queries.get_doc_wise_columns",
-                args: {'doctypename':doctypename},
-                callback: function(r) {
-                    if(typeof r.message !== 'undefined' && typeof r.message.fields !== 'undefined'){
-                        if(r.message.fields.length > 0){
-                            frm.datatable_columns[doctypename] = r.message.fields;                        
-                        }
-                    }
-                }
-            });
-        }
-		
-		// Only fabric_name / trim_name carry a width in their DocField meta. Every
-		// other in_list_view field leaves it unset, so frappe-datatable fell back to
-		// its 30px minimum and the BOM grids rendered as a wall of truncated headers
-		// ("Consumption" -> "C..."). Fall back to a width that suits the fieldtype
-		// and still fits the column label.
-		const DEFAULT_COLUMN_WIDTHS = {
-			"Link": 140, "Dynamic Link": 140, "Data": 140, "Select": 130,
-			"Date": 110, "Datetime": 150, "Check": 70,
-			"Currency": 110, "Float": 100, "Int": 90, "Percent": 90,
-			"Small Text": 170, "Text": 170, "Text Editor": 170,
-			"Attach": 130, "Attach Image": 130, "HTML": 120,
-		};
-		frm.get_column_width = function (column) {
-			let width = parseInt(column.width, 10);
-			if (width) return width;
-			let base = DEFAULT_COLUMN_WIDTHS[column.fieldtype] || 120;
-			return Math.max(base, (column.label || "").length * 8 + 28);
-		};
-
-		frm.make_columns = function (doctypename) {
-			let columns = [];
-            var order_seq = 1;
-            frm.datatable_columns[doctypename].forEach((column) => {
-                if(column.in_list_view == 1 && (typeof column.hidden == 'undefined' || column.hidden == 0)){
-                    if(column.fieldname == 'fabric_name'){
-                        column.get_query = "style_costing.queries.fabric_item_group_wise_items"                        
-                    }
-                    if(column.fieldname == 'trim_name'){
-                        column.get_query = "style_costing.queries.trims_item_group_wise_items"
-                    }
-                    if(column.fieldname == 'component' || column.fieldname == 'panel'){
-                        column.options = [""];
-                    }
-                    
-                    let col_data = {
-                        id: column.fieldname,
-                        name: column.label,
-                        dropdown: false,
-                        align: 'center',
-                        width: frm.get_column_width(column),
-                        docfield: column,
-                        editable: true,
-                        overflow:null,
-                        precision: typeof column.precision !== 'undefined' ? column.precision : false,
-                        focusable: column.fieldtype=='HTML' ? false : true,
-                        col_sequence:order_seq
-                    }
-                    if(typeof column.description !== 'undefined' && column.description){                                                                        
-                        let parsedSettings = JSON.parse(column.description);   
-                        if(typeof parsedSettings !== 'undefined' && typeof parsedSettings.position !== 'undefined')                     
-                            col_data.col_sequence = parsedSettings.position;
-                    }
-                   
-                    columns.push(col_data);
-                    order_seq++;
-                }
-            });
-			return columns;
-		}
-
-		frm.GetSortOrder = function(prop) {    
-            return function(a, b) {    
-                if (a[prop] > b[prop]) {    
-                    return 1;    
-                } else if (a[prop] < b[prop]) {    
-                    return -1;    
-                }    
-                return 0;    
-            }    
-        } 
-        
-		frm.render_editing_input = function (colIndex, value, parent, dynamic_doctype_table) {
-		  const col = frm.datatable[dynamic_doctype_table].getColumn(colIndex);
-		  let control = null;
-	
-        
-        if(frm.doc.is_set > 0 && col.docfield.fieldname == 'component'){			
-            let component = [];
-            if(typeof frm.doc.style_component !== 'undefined' && frm.doc.style_component !== 'undefined'){
-                if(frm.doc.style_component.length > 0){
-                    frm.doc.style_component.forEach(function(cmt){
-                        component.push(cmt.component_name);
-                    });
-                    col.docfield.options = [""].concat(component);
-                }
-            }
-        }
-
-        if(frm.doc.is_panel > 0 && col.docfield.fieldname == 'panel'){			
-            let panel = [];
-            if(typeof frm.doc.panel_table !== 'undefined' && frm.doc.panel_table !== 'undefined'){
-                if(frm.doc.panel_table.length > 0){
-                    frm.doc.panel_table.forEach(function(cmt){
-                        panel.push(cmt.panel_name);
-                    });
-                    col.docfield.options = [""].concat(panel);
-                }
-            }
-        }
-
-        
-
-		  if (col.docfield.fieldtype === "Text Editor") {
-			const d = new frappe.ui.Dialog({
-			  title: __("Edit {0}", [col.docfield.label]),
-			  fields: [col.docfield],
-			  primary_action: () => {
-				frm.datatable[dynamic_doctype_table].cellmanager.submitEditing();
-				frm.datatable[dynamic_doctype_table].cellmanager.deactivateEditing();
-				d.hide();
-			  },
-			});
-			d.show();
-			control = d.fields_dict[col.docfield.fieldname];
-		  } else {
-			// make control
-			control = frappe.ui.form.make_control({
-			  df: col.docfield,
-			  parent: parent,
-			  render_input: true,
-			});
-            
-			control.set_value(value);
-			control.toggle_label(false);
-			control.toggle_description(false);
-		  }
-	
-		  return control;
-		}
-		frm.get_editing_object = function (colIndex, rowIndex, value, parent) {
-          let own_datatable_html = $(parent).closest('.frappe-control').attr('data-fieldname');
-          let obj = Object.keys(frm.html_datatable_arr).find((o, i) => {
-            if(frm.html_datatable_arr[o].html_table == own_datatable_html){
-                frm.setuptablename = o;
-            }
-            // if (o.name === 'string 1') {
-            //     arr[i] = { name: 'new string', value: 'this', other: 'that' };
-            //     return true; // stop searching
-            // }
-          });
-		  const control = frm.render_editing_input(colIndex, value, parent, frm.setuptablename);
-		  if (!control) return false;
-	
-		  control.df.change = () => control.set_focus();
-	
-		  return {
-			initValue: (value) => {
-			  return control.set_value(value);
-			},
-			setValue: (value) => {
-              frm.executeCosting = 0;
-			  const cell = frm.datatable[frm.setuptablename].getCell(colIndex, rowIndex);
-			  if (value != cell.content) {                
-				let row_data = frm.datatable[frm.setuptablename].datamanager.getData(rowIndex);
-                // var cat = frm.datatable[frm.setuptablename].datamanager.data[rowIndex].parent
-                
-				row_data[cell.column.id] = value;
-				row_data.is_edited = 1;
-				row_data.is_splited = 0;
-                if(cell.column.id == 'fabric_name' || cell.column.id == 'trim_name'){
-                    const picked_table = frm.setuptablename;
-                    const picked_doc = frm.docname;
-                    frappe.db.get_doc('Item', row_data[cell.column.id]).then(doc=>{
-                        if(frm.docname !== picked_doc) return;
-                        if(cell.column.id == 'fabric_name')
-                            row_data['fabric_data_name'] = doc.item_name;
-                        if(cell.column.id == 'trim_name')
-                            row_data['trim_data_name'] = doc.item_name;
-                        row_data['category'] = doc.item_group;
-                        row_data['hs_code'] = doc.gst_hsn_code || doc.customs_tariff_number;
-                        row_data['description'] = cell.column.id == 'trim_name' ? doc.trim_composition : doc.composition;
-                        row_data['unit'] = doc.stock_uom;
-                        if(typeof doc.is_nominated !== 'undefined' && doc.is_nominated == 1){
-                            row_data['nominated_or_self'] = 'Nominated';
-                            if (doc.supplier_items && doc.supplier_items.length > 0)
-                                row_data['fabric_supplier_name'] = doc.supplier_items[0].supplier;
-                        }
-                        // the item arrives after the pick was copied to the style,
-                        // so copy this grid again or these values are not saved
-                        const editing = frm.setuptablename;
-                        frm.setuptablename = picked_table;
-                        style_costing.style_form.updateCoreTable(frm);
-                        frm.datatable[picked_table].refresh(frm.datatable[picked_table].datamanager.data);
-                        frm.setuptablename = editing;
-                      });
-                }
-                if(cell.column.id == 'fabric_type' || cell.column.id == 'trims_type'){
-                    frm.process_route_settings = 1; // set this settings to 1 when load process route table once.
-                }
-                const update_qty_columns = ['garment_qty','trims_qty','consumption','consumption_buyer','purchase_extra','production_extra','garment_wastage','trims_wastage','sample_qty'];
-                const qty_changed = update_qty_columns.indexOf(cell.column.id) !== -1;
-                if(qty_changed){
-                    if(frm.setuptablename == 'fabric')
-                        frm.calulateFabricTableTotalRowQty(row_data);
-                    if(frm.setuptablename == 'trims')
-                        frm.calulateTrimsTableTotalRowQty(row_data);
-                }
-
-                // the amount also follows the quantity, pieces per garment (trims)
-                // and the source, which decides whether import charges apply
-                const update_price_columns = ['rate_our','rate_buyer','insurance_amt','freight_based_on','freight_with_gst','import_duty','handling_charges','gst_percent','per_garment','fabric_type','trims_type'];
-                if(qty_changed || update_price_columns.indexOf(cell.column.id) !== -1){
-                    if(frm.setuptablename == 'fabric')
-                        frm.calculateFabricTableTotalRow(row_data);
-                    if(frm.setuptablename == 'trims')
-                        frm.calculateTrimsTableTotalRow(row_data);
-                    
-                    frm.executeCosting = 1;
-                }
-
-                if(cell.column.id == 'loss_percent'){
-                    let reqd_input_qty = 0;
-                    let finish_reqd_qty = row_data.finish_reqd_qty;
-
-                    if(finish_reqd_qty > 0){
-                        reqd_input_qty = (finish_reqd_qty/((100 - row_data.loss_percent)/100));
-                        row_data.reqd_input_qty = frm.round(reqd_input_qty, 2);
-                    }
-                }
-                if(cell.column.id == 'process_rate'){
-                    let total_input_rate = 0;
-                    let process_rate = row_data.process_rate;
-                    let reqd_input_qty = row_data.reqd_input_qty;
-                    let finish_reqd_qty = row_data.finish_reqd_qty;
-                    let calculated_rate = 0;
-                    if(process_rate > 0){
-                        calculated_rate = (reqd_input_qty * process_rate);
-                        total_input_rate = (calculated_rate / finish_reqd_qty)
-                    }
-                    row_data.total_input_rate = frm.round(total_input_rate, 2);
-                }
-                if(cell.column.id == 'item_rate'){
-                    let total_input_rate = 0;
-                    let item_rate = row_data.item_rate;
-                    let reqd_input_qty = row_data.reqd_input_qty;
-                    let finish_reqd_qty = row_data.finish_reqd_qty;
-                    let calculated_rate = 0;
-                    if(item_rate > 0){
-                        calculated_rate = (reqd_input_qty * item_rate);
-                        total_input_rate = (calculated_rate / finish_reqd_qty)
-                    }
-                    row_data.total_input_rate = frm.round(total_input_rate, 2);
-                }
-			  }
-              cur_frm.trigger('updateCoreTable');
-			  frm.datatable[frm.setuptablename].refresh(frm.datatable[frm.setuptablename].datamanager.data);              
-			  frm.dirty();
-			  document.getElementsByClassName("dt-scrollable")[0].style.overflow=null
-            //   console.log(value);
-			  return control.set_value(value);
-			},
-			getValue: () => {
-			  return typeof control.get_value() !== 'undefined' ? control.get_value() : '';
-			},
-            
-		  };
-		},
-        frm.deleteRow = function(frm, dynamic_doctype_table){
-            frappe.confirm(
-                "Are you sure you want to delete this row?",
-                function () {
-                    let datatable = frm.datatable[dynamic_doctype_table];
-                    // last row first, so removing one does not shift the next
-                    datatable.options.getCheckedRows().sort((a, b) => b - a).forEach(function(row_id){
-                        datatable.rowmanager.checkRow(row_id, 0);
-                        datatable.datamanager.data.splice(row_id, 1);
-                    });
-                    datatable.refresh(datatable.datamanager.data);
-                    frm.setup_action_buttons(dynamic_doctype_table);
-
-                    // carry the deletion into the document and the costing sheet
-                    if(frm.html_datatable_arr[dynamic_doctype_table]){
-                        frm.setuptablename = dynamic_doctype_table;
-                        frm.executeCosting = 1;
-                        frm.trigger('updateCoreTable');
-                    }
-                    frm.dirty();
-                },
-                function () {
-                    frm.setup_action_buttons(dynamic_doctype_table);
-                    // console.log($(this));
-                }
-              );
-        }
-
-        frm.addRow = function(frm, table_name){
-            
-            let blank_obj = {};
-            frm.datatable_columns[table_name].forEach((column) => {
-                
-                if(column.in_list_view == 1 && (typeof column.hidden == 'undefined' || column.hidden == 0)){
-                    var fieldn = column.fieldname;  
-                    if(column.fieldname == 'garment_qty' || column.fieldname == 'trims_qty'){
-                        blank_obj[fieldn] = frm.doc.garment_qty;
-                        
-                    }
-                    else                                        
-                        blank_obj[fieldn] = '';         
-                }
-            }
-            
-            );
-            
-            if(table_name == 'fabric_process_route' || table_name == 'trims_process_route'){                
-                if(typeof frm.doc[frm.html_datatable_arr[frm.html_datatable_arr[table_name]['parentTable']]['table']] !== 'undefined'){
-                    frm.doc[frm.html_datatable_arr[frm.html_datatable_arr[table_name]['parentTable']]['table']].forEach(function(fb){  
-                        if((typeof fb.fabric_type !== 'undefined' && fb.fabric_type == 'Process') || (typeof fb.trims_type !== 'undefined' && fb.trims_type == 'Process')){                        
-                            blank_obj['finished_cons'] = fb.consumption;
-                            blank_obj['finished_rate'] = fb.rate_our;
-                            blank_obj['finish_reqd_qty'] = fb.total_req_qty;
-                        }
-                    });
-                }
-            }
-            
-
-            if(!frm.blank_row){    
-                // console.log(frm.datatable[table_name].datamanager.data.length);                          
-                frm.datatable[table_name].datamanager.data.splice(frm.datatable[table_name].datamanager.data.length + 1, 0, blank_obj);
-                frm.datatable[table_name].datamanager.data.join()
-                blank_obj.is_edited = 1;
-                blank_obj.is_splited = 1;
-                
-                frm.datatable[table_name].refresh(frm.datatable[table_name].datamanager.data);
-                frm.dirty();
-            }
-            else{
-                return blank_obj;
-            }
-        }
-        frm.addFabricChildRow = (frm) => {
-            if(frm.blank_obj !== ''){
-                frm.add_child('fabric_table', frm.blank_obj);
-                frm.refresh_field('fabric_table');
-            }
-        }
-
-        frm.setupDataTable = function(docname, index, array){
-            frm.setuptablename = docname;
-            let table_name = frm.html_datatable_arr[docname]['table'];
-            var data_rows = [];
-            
-            
-            if(frm.doc[table_name] !== 'undefined'){
-                data_rows = frm.doc[table_name];
-            }
-            
-            if(typeof data_rows == 'undefined'){
-                // console.log('Manish');
-                var data_rows = [];
-                frm.blank_row = true;
-                let blank_obj = frm.addRow(frm, docname);
-                data_rows.push(blank_obj);
-                frm.blank_row = false;
-            }
-            frm.load_datatable(data_rows);
-      },
-      frm.setup_process_route_data = (frm) =>{
-            let route_data = [];
-			let readonly = 1;
-			
-            let display_div = '';
-            let display_select = '';
-			if(typeof frm.doc[frm.html_datatable_arr[frm.setuptablename]['table']] !== 'undefined'){
-				// frm.clear_table('process_route_table');
-                let htmlTableData = frm.datatable[frm.setuptablename].datamanager.data;
-				htmlTableData.forEach(function(prs){
-					
-					if((typeof prs.fabric_type !== 'undefined' && prs.fabric_type == 'Process')){
-						readonly = 0;
-						route_data.push(prs.fabric_name);
-                        display_select = 'fabric_for_process';
-                        display_div = 'fabric_process_route_details';
-					}
-                    else if(typeof prs.trims_type !== 'undefined' && prs.trims_type == 'Process'){
-                        readonly = 0;
-						route_data.push(prs.trim_name);
-                        display_select = 'trims_for_process';
-                        display_div = 'trims_process_route_details';
-                    }
-				});
-				
-                if(frm.html_datatable_arr[frm.setuptablename]['parentTable'] == 'fabric')
-				    frm.showProcessRoute(frm);
-                if(frm.html_datatable_arr[frm.setuptablename]['parentTable'] == 'trims')
-                    frm.showTrimsProcessRoute(frm);
-
-				frm.set_df_property(display_select, 'options', [""].concat(route_data));
-				frm.set_df_property(display_select, 'read_only', readonly);
-			}
-			
-			frm.toggle_display(display_div, readonly == 0);
-			frm.refresh_field(frm.html_datatable_arr[frm.setuptablename]['table']);
-      }
-
        frm.round = (num, decimalPlaces = 0) => {
             num = Math.round(num + "e" + decimalPlaces);
             return Number(num + "e" + -decimalPlaces);
@@ -1112,119 +660,14 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 		frm.toggle_display('panel_table', frm.doc.is_panel > 0);
 		frm.toggle_display('pcs_per_pack', frm.doc.is_pack > 0);
 	
-		style_costing.on_child("Fabric",{
-			form_render:function(frm, cdt, cdn){
-				let row = locals[cdt][cdn];
-				frm.trigger('loadComponentSelectOptions');	
-				frm.trigger('loadPanelSelectOptions');		
-			},
-			fabric_table_add:function(frm, cdt, cdn){
-				let row = locals[cdt][cdn];
-				row.garment_qty = frm.doc.garment_qty;
-				frm.trigger('loadComponentSelectOptions');
-				frm.trigger('loadPanelSelectOptions');
-				cur_frm.refresh_field('fabric_table');
-			},
-			fabric_name:function(frm, cdt, cdn){
-			  var row = locals[cdt][cdn];
-			  frappe.db.get_doc('Item', row.fabric_name).then(doc=>{
-				frappe.model.set_value(cdt, cdn, 'category', doc.item_group);
-				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code || doc.customs_tariff_number);
-				frappe.model.set_value(cdt, cdn, 'description', doc.composition);
-				frappe.model.set_value(cdt, cdn, 'unit', doc.stock_uom);
-			  });			  
-
-				cur_frm.refresh_field('fabric_table');				
-			},
-			fabric_type:function(frm, cdt, cdn){
-				var row = locals[cdt][cdn];
-				let readOnly_val = 0;
-				if(row.fabric_type !== 'Import'){
-					readOnly_val = 1;
-				}
-				frm.setupFabricProcessRoute(frm);
-				cur_frm.fields_dict.fabric_table.grid.update_docfield_property('import_duty','read_only',readOnly_val);
-				cur_frm.fields_dict.fabric_table.grid.update_docfield_property('handling_charges','read_only',readOnly_val);
-
-				
-
-				cur_frm.refresh_field('fabric_table');
-			},
-			garment_qty:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			consumption:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			purchase_extra:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			production_extra:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			garment_wastage:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			sample_qty:function(frm, cdt, cdn){
-				calulateFabricTotalRowQty(frm, cdt, cdn)
-			},
-			rate_our:function(frm, cdt, cdn){
-				var row = locals[cdt][cdn];
-				if(row.consumption == '' || row.consumption <= 0){
-					frappe.throw("Please enter the consumption.");
-				}
-				if(row.total_req_qty == '' || row.total_req_qty <= 0){
-					frappe.throw("Total Req. Qty. must be greater than 0.");
-				}
-				calculateFabricTotalRow(frm, cdt, cdn);
-				
-				frm.getCostingTable(frm);
-				frm.refresh_field('fabric_table');
-			},
-			rate_buyer:function(frm, cdt, cdn){
-					var row = locals[cdt][cdn];
-					if(row.consumption_buyer == '' || row.consumption_buyer <= 0){
-						frappe.throw("Please enter the consumption buyer.");
-					}
-					if(row.total_reqd_qty_buyer == '' || row.total_reqd_qty_buyer <= 0){
-						frappe.throw("Total Req. Qty. (Buyer) must be greater than 0.");
-					}
-					calculateFabricTotalRow(frm, cdt, cdn);
-					
-					frm.getCostingTable(frm);
-					frm.refresh_field('fabric_table');
-					// frappe.model.set_value(cdt, cdn, 'amount_our', (row.rate_our * row.consumption));
-					// frappe.model.set_value(cdt, cdn, 'amount_buyer', (row.rate_buyer * row.consumption_buyer));
-					// frm.getCostingTable(frm);
-				  	// frm.refresh_field('fabric_table');
-			},
-			insurance_amt:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			freight_based_on:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			freight_with_gst:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);		
-				frm.getCostingTable(frm);		
-			},
-			import_duty:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			handling_charges:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);		
-				frm.getCostingTable(frm);		
-			},
-			gst_percent:function(frm, cdt, cdn){
-				calculateFabricTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-		  });
-
-		  
+		style_costing.on_child("Fabric", bomRowHandlers(BOM_TABLES.fabric));
+		style_costing.on_child("Trims", bomRowHandlers(BOM_TABLES.trims));
+		style_costing.on_child("Panel", {
+			panel_name: (frm) => frm.trigger('loadPanelSelectOptions'),
+		});
+		style_costing.on_child("Style Component", {
+			component_name: (frm) => frm.trigger('loadComponentSelectOptions'),
+		});
 
 		  style_costing.on_child('Marker Table',{
 			// Same as the Techpack table: View shows that row's file below the
@@ -1296,107 +739,6 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 				loadTechpack(frm, row);
 			},
 		  });
-		  style_costing.on_child("Trims",{
-			form_render:function(frm, cdt, cdn){
-				let row = locals[cdt][cdn];
-				frm.trigger('loadComponentSelectOptions');	
-				frm.trigger('loadPanelSelectOptions');		
-			},
-			trims_table_add:function(frm){
-				frm.trigger('loadComponentSelectOptions');
-				frm.trigger('loadPanelSelectOptions');
-			},
-			trim_name:function(frm, cdt, cdn){
-			  var row = locals[cdt][cdn];
-			  frappe.db.get_doc('Item', row.trim_name).then(doc=>{
-				frappe.model.set_value(cdt, cdn, 'category', doc.item_group);
-				frappe.model.set_value(cdt, cdn, 'hs_code', doc.gst_hsn_code || doc.customs_tariff_number);
-				frappe.model.set_value(cdt, cdn, 'description', doc.trim_composition);
-				frappe.model.set_value(cdt, cdn, 'unit', doc.stock_uom);
-			  });			  
-			  cur_frm.refresh_field('trims_table');
-			},
-			trims_type:function(frm, cdt, cdn){
-				var row = locals[cdt][cdn];
-				let readOnly_val = 0;
-				if(row.trims_type !== 'Import'){
-					readOnly_val = 1;
-				}
-				cur_frm.fields_dict.trims_table.grid.update_docfield_property('import_duty','read_only',readOnly_val);
-				cur_frm.fields_dict.trims_table.grid.update_docfield_property('handling_charges','read_only',readOnly_val);
-				setupTrimProcessRoute(frm);
-			},
-			trims_qty:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},
-			consumption:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},
-			purchase_extra:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},
-			production_extra:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},
-			trims_wastage:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},
-			sample_qty:function(frm, cdt, cdn){
-				calulateTrimsTotalRowQty(frm, cdt, cdn)
-			},					
-			rate_our:function(frm, cdt, cdn){
-				var row = locals[cdt][cdn];
-				if(row.consumption == '' || row.consumption <= 0){
-					frappe.throw("Please enter the consumption.");
-				}
-				if(row.total_req_qty == '' || row.total_req_qty <= 0){
-					frappe.throw("Total Req. Qty. must be greater than 0.");
-				}
-				calculateTrimsTotalRow(frm, cdt, cdn);
-				
-				frm.getCostingTable(frm);
-				frm.refresh_field('trims_table');
-			},
-			rate_buyer:function(frm, cdt, cdn){
-					var row = locals[cdt][cdn];
-					if(row.consumption_buyer == '' || row.consumption_buyer <= 0){
-						frappe.throw("Please enter the consumption buyer.");
-					}
-					if(row.total_req_qty == '' || row.total_req_qty <= 0){
-						frappe.throw("Total Req. Qty. must be greater than 0.");
-					}
-					calculateTrimsTotalRow(frm, cdt, cdn);
-					// frappe.model.set_value(cdt, cdn, 'amount_buyer', (row.per_garment * (row.rate_buyer * row.consumption_buyer)));
-					frm.getCostingTable(frm);
-				  	frm.refresh_field('trims_table');
-			},
-			insurance_amt:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			freight_based_on:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			freight_with_gst:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);				
-				frm.getCostingTable(frm);
-			},
-			import_duty:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			handling_charges:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-			gst_percent:function(frm, cdt, cdn){
-				calculateTrimsTotalRow(frm, cdt, cdn);	
-				frm.getCostingTable(frm);			
-			},
-		  });
-
-
 		  style_costing.on_child("SMV Table",{
 			process_name: function(frm, cdt, cdn){
 				// frm.doc.manufacturing_cost.forEach(function(cst){
@@ -1683,9 +1025,11 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 	// },
 	is_set:function(frm){
 		frm.toggle_display('style_component', frm.doc.is_set > 0);
+		frm.trigger('loadComponentSelectOptions');
 	},
 	is_panel:function(frm){
 		frm.toggle_display('panel_table', frm.doc.is_panel > 0);
+		frm.trigger('loadPanelSelectOptions');
 	},
 	is_pack:function(frm){
 		frm.toggle_display('pcs_per_pack', frm.doc.is_pack > 0);
@@ -1962,284 +1306,6 @@ function setupTableJson(dataList, frm){
 		}
 
 	}
-}
-
-/**
- * For Trims Table
- * function to calculate the total amount on row basis data
- */
- function calculateTrimsTotalRow(frm, cdt, cdn){
-	let row = locals[cdt][cdn];
-
-	let total_amt = 0;
-	let total_amt_buyer = 0;
-	let total_req_qty = 0;
-	let total_req_qty_buyer = 0;
-	let insurance_amt = 0;
-	let rate_our = 0;
-	let rate_buyer = 0;
-	let amount_our = 0;
-	let amount_buyer = 0;
-
-	if(row.total_req_qty > 0){
-		total_req_qty = row.total_req_qty;
-	}
-	if(row.total_req_qty_buyer > 0){
-		total_req_qty_buyer = row.total_req_qty_buyer;
-	}
-	if(row.rate_our > 0){
-		rate_our = row.rate_our;
-	}
-	if(row.rate_buyer > 0){
-		rate_buyer = row.rate_buyer;
-	}
-
-	amount_our = (row.per_garment * (rate_our * total_req_qty));
-	frappe.model.set_value(cdt, cdn, 'amount_our', amount_our);
-
-	amount_buyer = (row.per_garment * (rate_buyer * total_req_qty_buyer));
-	frappe.model.set_value(cdt, cdn, 'amount_buyer', amount_buyer);
-
-	if(row.insurance_amt > 0){
-		insurance_amt = row.insurance_amt;
-		amount_our = amount_our + insurance_amt;
-		amount_buyer = amount_buyer + insurance_amt;
-	}
-
-	let freight_with_gst_our = row.freight_with_gst > 0 ? row.freight_with_gst : 0;
-	let freight_with_gst_buyer = row.freight_with_gst > 0 ? row.freight_with_gst : 0;
-
-	if(row.freight_based_on == 'Percentage'){
-		freight_with_gst_our = ((amount_our*row.freight_with_gst)/100);
-		freight_with_gst_buyer = ((amount_buyer*row.freight_with_gst)/100);
-	}
-
-	let freight_amt_our = freight_with_gst_our;
-
-	amount_our = amount_our + freight_with_gst_our;
-	amount_buyer = amount_buyer + freight_with_gst_buyer;
-	frappe.model.set_value(cdt, cdn, 'freight_amt', freight_amt_our);
-
-	if(row.trims_type == 'Import' && row.import_duty > 0){
-		let import_duty_our = ((amount_our * row.import_duty)/100);
-		amount_our = amount_our + import_duty_our;
-		let import_duty_buyer = ((amount_buyer * row.import_duty)/100);
-		amount_buyer = amount_buyer + import_duty_buyer;
-		frappe.model.set_value(cdt, cdn, 'import_duty_amt', import_duty_our);
-	}
-
-	if(row.trims_type == 'Import' && row.handling_charges > 0){
-		let handling_charges = row.handling_charges;
-		amount_our = amount_our + handling_charges;
-		amount_buyer = amount_buyer + handling_charges;
-	}
-	if(row.gst_percent > 0){
-		let gst_percent = row.gst_percent;
-		let gst_amt_our = ((amount_our*gst_percent)/100);
-		let gst_amt_buyer = ((amount_buyer*gst_percent)/100);
-
-		frappe.model.set_value(cdt, cdn, 'gst_amt', gst_amt_our);
-
-		amount_our = amount_our + gst_amt_our;
-		amount_buyer = amount_buyer + gst_amt_buyer;
-	}
-
-	total_amt = amount_our;
-	total_amt_buyer = amount_buyer;
-
-	frappe.model.set_value(cdt, cdn, 'total_amt', total_amt);
-	frappe.model.set_value(cdt, cdn, 'total_amt_buyer', total_amt_buyer);
-
-	let per_piece_value_our = (total_amt / row.trims_qty);
-
-	frappe.model.set_value(cdt, cdn, 'per_piece_value', per_piece_value_our);
-
-	let per_piece_value_buyer = (total_amt_buyer / row.trims_qty);
-
-	frappe.model.set_value(cdt, cdn, 'per_piece_value_buyer', per_piece_value_buyer);
-
-	frm.refresh_field('trims_table');
-
-}
-/**
- * For Trims table
- * function to calculate total qty on row basis data
- */
-function calulateTrimsTotalRowQty(frm, cdt, cdn){
-	let row = locals[cdt][cdn];
-	let total_req_qty = 0;
-	let total_req_qty_buyer = 0;
-	let trims_qty = 0;
-	let consumption = 0;
-	let consumption_buyer = 0;
-	let purchase_extra = 0;
-	let production_extra = 0;
-	let trims_wastage = 0;
-	let sample_qty = 0;
-	if(row.trims_qty > 0){
-		trims_qty = row.trims_qty;
-	}
-	if(row.consumption > 0){
-		consumption = row.consumption;
-	}
-	consumption_buyer = (row.consumption_buyer > 0) ? row.consumption_buyer : 0;
-	if(row.purchase_extra > 0 && trims_qty > 0){
-		purchase_extra = ((trims_qty*row.purchase_extra)/100);
-	}
-	if(row.production_extra > 0 && trims_qty > 0){
-		production_extra = ((trims_qty*row.production_extra)/100);
-	}
-	if(row.trims_wastage > 0 && trims_qty > 0){
-		trims_wastage = ((trims_qty*row.trims_wastage)/100);
-	}
-	if(row.sample_qty > 0){
-		sample_qty = row.sample_qty;
-	}
-
-	total_req_qty = (((trims_qty + purchase_extra + production_extra + trims_wastage) * consumption) + sample_qty);
-	total_req_qty_buyer = (((trims_qty + purchase_extra + production_extra + trims_wastage) * consumption_buyer) + sample_qty);
-
-	frappe.model.set_value(cdt, cdn, 'total_req_qty', total_req_qty);
-	frappe.model.set_value(cdt, cdn, 'total_req_qty_buyer', total_req_qty_buyer);
-
-	frm.refresh_field('trims_table');
-}
-
-/**
- * function to calculate the total amount on row basis data
- */
-function calculateFabricTotalRow(frm, cdt, cdn){
-	let row = locals[cdt][cdn];
-
-	let total_amt = 0;
-	let total_amt_buyer = 0;
-	let total_req_qty = 0;
-	let total_reqd_qty_buyer = 0;
-	let insurance_amt = 0;
-	let rate_our = 0;
-	let amount_our = 0;
-	let rate_buyer = 0;
-	let amount_buyer = 0;
-
-	if(row.total_req_qty > 0){
-		total_req_qty = row.total_req_qty;
-	}
-	if(row.total_reqd_qty_buyer > 0){
-		total_reqd_qty_buyer = row.total_reqd_qty_buyer;
-	}
-	if(row.rate_our > 0){
-		rate_our = row.rate_our;
-	}
-	if(row.rate_buyer > 0){
-		rate_buyer = row.rate_buyer;
-	}
-
-	amount_our = (rate_our * total_req_qty);
-	frappe.model.set_value(cdt, cdn, 'amount_our', amount_our);
-
-	amount_buyer = (rate_buyer * total_reqd_qty_buyer);
-	frappe.model.set_value(cdt, cdn, 'amount_buyer', amount_buyer);
-
-	if(row.insurance_amt > 0){
-		insurance_amt = row.insurance_amt;
-		amount_our = amount_our + insurance_amt;
-		amount_buyer = amount_buyer + insurance_amt;
-	}
-
-	let freight_with_gst_our = row.freight_with_gst > 0 ? row.freight_with_gst : 0;
-	let freight_with_gst_buyer = row.freight_with_gst > 0 ? row.freight_with_gst : 0;
-
-	if(row.freight_based_on == 'Percentage'){
-		freight_with_gst_our = ((amount_our*row.freight_with_gst)/100);
-		freight_with_gst_buyer = ((amount_buyer*row.freight_with_gst)/100);
-	}
-
-	let freight_amt = freight_with_gst_our;
-
-	amount_our = amount_our + freight_with_gst_our;
-	amount_buyer = amount_buyer + freight_with_gst_buyer
-	frappe.model.set_value(cdt, cdn, 'freight_amt', freight_amt);
-
-	if(row.fabric_type == 'Import' && row.import_duty > 0){
-		let import_duty = ((amount_our * row.import_duty)/100);
-		let import_duty_buyer = ((amount_buyer * row.import_duty)/100);
-		amount_our = amount_our + import_duty;
-		amount_buyer = amount_buyer + import_duty_buyer;
-		frappe.model.set_value(cdt, cdn, 'import_duty_amt', import_duty);
-	}
-
-	if(row.fabric_type == 'Import' && row.handling_charges > 0){
-		let handling_charges = row.handling_charges;
-		amount_our = amount_our + handling_charges;
-		amount_buyer = amount_buyer + handling_charges;
-	}
-	if(row.gst_percent > 0){
-		let gst_percent = row.gst_percent;
-		let gst_amt_our = ((amount_our*gst_percent)/100);
-		let gst_amt_buyer = ((amount_buyer*gst_percent)/100);
-
-		frappe.model.set_value(cdt, cdn, 'gst_amt', gst_amt_our);
-
-		amount_our = amount_our + gst_amt_our;
-		amount_buyer = amount_buyer + gst_amt_buyer;
-	}
-
-	total_amt = amount_our;
-	total_amt_buyer = amount_buyer;
-
-	frappe.model.set_value(cdt, cdn, 'total_amt', total_amt);
-	frappe.model.set_value(cdt, cdn, 'total_amt_buyer', total_amt_buyer);
-
-	let per_piece_value = (total_amt / row.garment_qty);
-
-	frappe.model.set_value(cdt, cdn, 'per_piece_value', per_piece_value);
-	let per_piece_value_buyer = (total_amt_buyer / row.garment_qty);
-
-	frappe.model.set_value(cdt, cdn, 'per_piece_value_buyer', per_piece_value_buyer);
-
-	frm.refresh_field('fabric_table');
-
-}
-/**
- * function to calculate total qty on row basis data
- */
-function calulateFabricTotalRowQty(frm, cdt, cdn){
-	let row = locals[cdt][cdn];
-	let total_req_qty = 0;
-	let total_reqd_qty_buyer = 0;
-	let garment_qty = 0;
-	let consumption = 0;
-	let consumption_buyer = row.consumption_buyer > 0 ? row.consumption_buyer : 0;
-	let purchase_extra = 0;
-	let production_extra = 0;
-	let garment_wastage = 0;
-	let sample_qty = 0;
-	if(row.garment_qty > 0){
-		garment_qty = row.garment_qty;
-	}
-	if(row.consumption > 0){
-		consumption = row.consumption;
-	}
-	if(row.purchase_extra > 0 && garment_qty > 0){
-		purchase_extra = ((garment_qty*row.purchase_extra)/100);
-	}
-	if(row.production_extra > 0 && garment_qty > 0){
-		production_extra = ((garment_qty*row.production_extra)/100);
-	}
-	if(row.garment_wastage > 0 && garment_qty > 0){
-		garment_wastage = ((garment_qty*row.garment_wastage)/100);
-	}
-	if(row.sample_qty > 0){
-		sample_qty = row.sample_qty;
-	}
-
-	total_req_qty = (((garment_qty + purchase_extra + production_extra + garment_wastage) * consumption) + sample_qty);
-	total_reqd_qty_buyer = (((garment_qty + purchase_extra + production_extra + garment_wastage) * consumption_buyer) + sample_qty);
-
-	frappe.model.set_value(cdt, cdn, 'total_req_qty', total_req_qty);
-	frappe.model.set_value(cdt, cdn, 'total_reqd_qty_buyer', total_reqd_qty_buyer);
-	
-	frm.refresh_field('fabric_table');
 }
 
 function calculateTotalcost(frm){

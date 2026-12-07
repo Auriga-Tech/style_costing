@@ -5,6 +5,10 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 ## Unreleased
 
 ### Changed
+- The Fabric and Trims tables on the BOM tab are now Frappe's own child tables:
+  the first three columns stay fixed, columns are wider and can be resized, and
+  each row opens as a form. Needs Frappe 16.50 or newer.
+- Consumption and rate on fabric and trim rows take four decimals.
 - Demo data now includes two costed styles with their Operation Bulletins,
   suppliers, more materials, operations and a lab test template.
 - Style Master: Panels and Style Component sit side by side in one section, and

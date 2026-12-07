@@ -26,7 +26,7 @@ The rest of this page is for whoever installs and maintains the app.
 
 | | |
 |---|---|
-| Frappe | v16 (`version-16`) |
+| Frappe | v16.50 or newer (`version-16`) |
 | ERPNext | v16 (`version-16`) — declared via `required_apps` |
 | Python | ≥ 3.14 (Frappe v16 requirement) |
 | Node | ≥ 24 |

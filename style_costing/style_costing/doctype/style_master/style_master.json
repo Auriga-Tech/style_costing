@@ -72,8 +72,6 @@
   "sales_price_target",
   "fabric_details",
   "fabric_html_guidelines",
-  "fabric_html_table",
-  "fabric_table_buttons",
   "fabric_table",
   "fabric_process_route_details",
   "fabric_for_process",
@@ -82,8 +80,6 @@
   "process_route_table",
   "trim_details",
   "trims_html_guidelines",
-  "trims_html_table",
-  "trims_table_buttons",
   "trims_table",
   "trims_process_route_details",
   "trims_for_process",
@@ -486,21 +482,11 @@
   {
    "fieldname": "fabric_html_guidelines",
    "fieldtype": "HTML",
-   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
-  },
-  {
-   "fieldname": "fabric_html_table",
-   "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "fabric_table_buttons",
-   "fieldtype": "HTML",
-   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_fabric\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_fabric\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
+   "options": "<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
   },
   {
    "fieldname": "fabric_table",
    "fieldtype": "Table",
-   "hidden": 1,
    "options": "Fabric"
   },
   {
@@ -541,21 +527,11 @@
   {
    "fieldname": "trims_html_guidelines",
    "fieldtype": "HTML",
-   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
-  },
-  {
-   "fieldname": "trims_html_table",
-   "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "trims_table_buttons",
-   "fieldtype": "HTML",
-   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_trims\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_trims\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
+   "options": "<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
   },
   {
    "fieldname": "trims_table",
    "fieldtype": "Table",
-   "hidden": 1,
    "options": "Trims"
   },
   {
@@ -783,7 +759,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-07 20:00:00.000000",
+ "modified": "2026-12-08 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",
