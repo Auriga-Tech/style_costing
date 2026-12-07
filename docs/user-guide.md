@@ -104,8 +104,8 @@ construction, GSM and so on against your fabric and trim items.
 - **Fabric:** choose the **Fabric Structure** (Woven or Knit) first; the fields
   that apply then appear.
 - **Composition:** add a row per fibre, with its **Content** and **Percentage**.
-- **Item Reference Details** (your own labels, such as a mill or quality number)
-  appears only if you also tick **Show Item Reference Details**. Create the
+- The **Item Reference** table (your own labels, such as a mill or quality number),
+  beside Composition, appears only if you also tick **Show Item Reference Details**. Create the
   **Reference Name** and **Reference Value** records first.
 - **Fabric Process Route** on a fabric item appears only if you also tick
   **Show Fabric Process Route on Item**. The route on a style is not affected.

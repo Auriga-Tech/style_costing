@@ -12,7 +12,7 @@ industry**.
 | Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
-| Scale | 52 DocTypes · 4 reports · 3 print formats · 1 dashboard · 3,745 lines client JS · 55 integration tests |
+| Scale | 52 DocTypes · 4 reports · 3 print formats · 1 dashboard · 3,745 lines client JS · 57 integration tests |
 | Target | Public release — any garment exporter or CMT manufacturer on ERPNext |
 
 ### Status at a glance — 2026-10-07

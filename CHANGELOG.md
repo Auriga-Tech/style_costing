@@ -4,6 +4,11 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Changed
+- On Item, Fabric Details is laid out in three columns of related fields, and
+  Composition and Item Reference share one section without a heading.
+- The translation icon no longer shows beside fabric and trim fields.
+
 ### Fixed
 - The app no longer overwrites India Compliance's HSN/SAC field on Item, and no
   longer adds Is Nil Rated or Exempted or Is Non GST.

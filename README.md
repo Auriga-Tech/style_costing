@@ -248,7 +248,7 @@ removed).
 bench --site <site> run-tests --app style_costing
 ```
 
-`tests/test_style_master.py` holds 55 integration tests: Item and Item Group
+`tests/test_style_master.py` holds 57 integration tests: Item and Item Group
 being left alone, the item-type listing, the Style Master lifecycle and tab structure, every whitelisted link
 query, process routes, the settings, roles, the approval workflow, BOM
 generation and reconciliation, the reports, the buyer print format, demo data

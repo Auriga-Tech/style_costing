@@ -915,7 +915,7 @@ function show_fabric_fields(frm){
             fabric_process_route: show_process_route && is_fabric,
             trim_details: is_trim,
             fabric_composition_sec: is_fabric || is_trim,
-            item_reference_details: frm.show_item_references && (is_fabric || is_trim),
+            item_reference: frm.show_item_references && (is_fabric || is_trim),
             buyer: is_fabric || is_trim,
             is_nominated: is_fabric || is_trim,
         };

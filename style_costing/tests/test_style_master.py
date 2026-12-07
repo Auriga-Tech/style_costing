@@ -572,8 +572,39 @@ class TestStyleMaster(IntegrationTestCase):
 		self.assertEqual(item_types.get_item_form_details(self.fabric_group)["process_route"], 1)
 
 		meta = frappe.get_meta("Item")
-		for fieldname in ("fabric_details", "trim_details", "item_reference_details", "buyer", "is_nominated"):
+		for fieldname in ("fabric_details", "trim_details", "item_reference", "buyer", "is_nominated"):
 			self.assertTrue(meta.get_field(fieldname).hidden, fieldname)
+
+	def test_item_sections_are_laid_out_in_columns(self):
+		fields = frappe.get_meta("Item").fields
+		order = [f.fieldname for f in fields]
+
+		def section(start):
+			block = [f for f in fields[order.index(start) + 1 :]]
+			end = next(i for i, f in enumerate(block) if f.fieldtype == "Section Break")
+			return block[:end]
+
+		details = section("fabric_details")
+		self.assertEqual(sum(f.fieldtype == "Column Break" for f in details), 2)
+
+		# composition and the item references share one section, with no heading
+		self.assertFalse(frappe.get_meta("Item").get_field("fabric_composition_sec").label)
+		self.assertEqual(
+			[(f.fieldname, f.fieldtype) for f in section("fabric_composition_sec")],
+			[
+				("fabric_composition", "Table"),
+				("item_reference_details", "Column Break"),
+				("item_reference", "Table"),
+			],
+		)
+
+	def test_item_fields_carry_no_translation_icon(self):
+		with open(frappe.get_app_path("style_costing", "style_costing", "custom", "item.json")) as f:
+			ours = {field["fieldname"] for field in json.load(f)["custom_fields"]}
+		translatable = [
+			f.fieldname for f in frappe.get_meta("Item").fields if f.fieldname in ours and f.translatable
+		]
+		self.assertEqual(translatable, [])
 
 	def test_composition_percentage_is_a_number(self):
 		self.assertFalse(frappe.db.exists("DocType", "Percentage"))
