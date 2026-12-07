@@ -136,7 +136,7 @@ style_costing/
 ├── approval.py                     the optional approval workflow
 ├── bom.py                          BOM generation from a style
 ├── setup.py                        install hooks, role profiles, setup warnings
-├── demo/                           sample records, installed from the settings page
+├── demo/                           sample masters and costed styles, installed from settings
 └── style_costing/
     ├── custom/                     Customize Form exports (Item, Quotation, Sales Order)
     ├── doctype/                    52 DocTypes

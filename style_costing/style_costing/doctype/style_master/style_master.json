@@ -64,10 +64,11 @@
   "bom_tab",
   "sales_target_details_section",
   "cost_price_our",
-  "sales_price_our",
   "cost_price_buyer",
-  "column_break_60",
+  "column_break_sales_price",
+  "sales_price_our",
   "sales_price_buyer",
+  "column_break_60",
   "sales_price_target",
   "fabric_details",
   "fabric_html_guidelines",
@@ -131,6 +132,55 @@
    "label": "Style Details"
   },
   {
+   "fieldname": "style_details",
+   "fieldtype": "Section Break",
+   "in_preview": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Buyer",
+   "options": "Customer"
+  },
+  {
+   "description": "The garment Item this style is costed for. Its variants are linked to the style too.",
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Style Name",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item.item_group",
+   "fieldname": "style_category",
+   "fieldtype": "Link",
+   "label": "Style Category",
+   "options": "Item Group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_style_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "style_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Buyer Style Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Link",
+   "label": "Brand Name",
+   "options": "Brand"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Data",
+   "label": "Content ( Description )"
+  },
+  {
    "fieldname": "style_master_name",
    "fieldtype": "Data",
    "hidden": 1,
@@ -144,14 +194,186 @@
    "label": "Style Image"
   },
   {
-   "fieldname": "style_details",
+   "fieldname": "column_break_style_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "STY-.YYYY.-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "STY-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "group_id",
+   "fieldtype": "Data",
+   "label": "Group Id"
+  },
+  {
+   "fieldname": "classification_section",
    "fieldtype": "Section Break",
-   "in_preview": 1
+   "label": "Season and Team"
+  },
+  {
+   "fieldname": "season",
+   "fieldtype": "Link",
+   "label": "Season",
+   "options": "Season"
+  },
+  {
+   "fieldname": "segment",
+   "fieldtype": "Link",
+   "label": "Segment",
+   "options": "Segment"
+  },
+  {
+   "fieldname": "column_break_class_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "merchandiser",
+   "fieldtype": "Link",
+   "label": "Merchandiser Code",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "merchandiser_name",
+   "fieldtype": "Data",
+   "label": "Merchandiser Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_class_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "quote_section",
+   "fieldtype": "Section Break",
+   "label": "Quotation"
+  },
+  {
+   "fieldname": "quote_for",
+   "fieldtype": "Select",
+   "label": "Quote For",
+   "options": "Company\nBuyer"
+  },
+  {
+   "default": "Today",
+   "fieldname": "quote_date",
+   "fieldtype": "Date",
+   "label": "Quote Date"
+  },
+  {
+   "fieldname": "approval_date",
+   "fieldtype": "Date",
+   "label": "Approval Date"
+  },
+  {
+   "fieldname": "column_break_quote_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_quote_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "garment_qty",
+   "fieldtype": "Float",
+   "label": "Garment Qty",
+   "precision": "2"
+  },
+  {
+   "fieldname": "lead_time_days",
+   "fieldtype": "Int",
+   "label": "Lead Days",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "structure_section",
+   "fieldtype": "Section Break",
+   "label": "Sizes and Structure"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "size_series",
+   "fieldtype": "Link",
+   "label": "Size Series",
+   "options": "Size Series"
+  },
+  {
+   "fieldname": "column_break_structure_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_set",
+   "fieldtype": "Check",
+   "label": "Is Set"
+  },
+  {
+   "fieldname": "column_break_structure_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_panel",
+   "fieldtype": "Check",
+   "label": "Is Panel"
+  },
+  {
+   "fieldname": "column_break_structure_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_pack",
+   "fieldtype": "Check",
+   "label": "Is Pack"
+  },
+  {
+   "default": "0",
+   "fieldname": "pcs_per_pack",
+   "fieldtype": "Int",
+   "label": "Pcs. per Pack"
   },
   {
    "fieldname": "panel_details",
-   "fieldtype": "Section Break",
-   "label": "Panel Details"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "panel_table",
@@ -160,14 +382,33 @@
    "options": "Panel"
   },
   {
-   "fieldname": "fabric_html_guidelines",
-   "fieldtype": "HTML",
-   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+   "fieldname": "style_component_details",
+   "fieldtype": "Column Break"
   },
   {
-   "fieldname": "trims_html_guidelines",
-   "fieldtype": "HTML",
-   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+   "fieldname": "style_component",
+   "fieldtype": "Table",
+   "options": "Style Component",
+   "label": "Style Component"
+  },
+  {
+   "fieldname": "size_details",
+   "fieldtype": "Section Break",
+   "label": "Size Details"
+  },
+  {
+   "fieldname": "size",
+   "fieldtype": "Table",
+   "options": "Size Data"
+  },
+  {
+   "fieldname": "techpack_tab",
+   "fieldtype": "Tab Break",
+   "label": "Techpack"
+  },
+  {
+   "fieldname": "techpack_details",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "buyer_instruction",
@@ -179,57 +420,6 @@
    "fieldtype": "Table",
    "label": "Techpack",
    "options": "Techpack Table"
-  },
-  {
-   "fieldname": "marker_table",
-   "fieldtype": "Table",
-   "options": "Marker Table"
-  },
-  {
-   "fieldname": "marker_preview",
-   "fieldtype": "HTML",
-   "label": "Marker Preview"
-  },
-  {
-   "fieldname": "style_component_details",
-   "fieldtype": "Section Break",
-   "label": "Style Component"
-  },
-  {
-   "fieldname": "style_component",
-   "fieldtype": "Table",
-      "options": "Style Component"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_set",
-   "fieldtype": "Check",
-   "label": "Is Set"
-  },
-  {
-   "fieldname": "currency",
-   "fieldtype": "Link",
-   "label": "Currency",
-   "options": "Currency"
-  },
-  {
-   "fieldname": "size_details",
-   "fieldtype": "Section Break",
-   "label": "Size Details"
-  },
-  {
-   "fieldname": "size",
-   "fieldtype": "Table",
-      "options": "Size Data"
-  },
-  {
-   "fieldname": "techpack_tab",
-   "fieldtype": "Tab Break",
-   "label": "Techpack"
-  },
-  {
-   "fieldname": "techpack_details",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "techpack_preview",
@@ -255,16 +445,20 @@
    "read_only": 1
   },
   {
-   "fieldname": "sales_price_our",
-   "fieldtype": "Float",
-   "label": "Sales Price ( Buyer Approved Price )",
-   "precision": "2"
-  },
-  {
    "fieldname": "cost_price_buyer",
    "fieldtype": "Float",
    "hidden": 1,
    "label": "Cost Price(Buyer)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_sales_price",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_price_our",
+   "fieldtype": "Float",
+   "label": "Sales Price ( Buyer Approved Price )",
    "precision": "2"
   },
   {
@@ -275,19 +469,33 @@
    "precision": "2"
   },
   {
+   "fieldname": "column_break_60",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "sales_price_target",
    "fieldtype": "Float",
    "label": "Sales Price Target",
    "precision": "2"
   },
   {
-   "fieldname": "column_break_60",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "fabric_details",
    "fieldtype": "Section Break",
    "label": "Fabric Details"
+  },
+  {
+   "fieldname": "fabric_html_guidelines",
+   "fieldtype": "HTML",
+   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+  },
+  {
+   "fieldname": "fabric_html_table",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "fabric_table_buttons",
+   "fieldtype": "HTML",
+   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_fabric\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_fabric\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
   },
   {
    "fieldname": "fabric_table",
@@ -302,92 +510,10 @@
    "label": "Fabric Process Route"
   },
   {
-   "fieldname": "process_route_table",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "options": "Fabric Process Route"
-  },
-  {
    "fieldname": "fabric_for_process",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Fabric"
-  },
-  {
-   "fieldname": "trim_details",
-   "fieldtype": "Section Break",
-   "label": "Trims Details"
-  },
-  {
-   "fieldname": "trims_table",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "options": "Trims"
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Style Master",
-   "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "trims_process_route_details",
-   "fieldtype": "Section Break",
-   "hidden": 1,
-   "label": "Trims Process Route Details"
-  },
-  {
-   "fieldname": "trims_for_process",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Trims"
-  },
-  {
-   "fieldname": "trims_process_route_table",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "options": "Trims Process Route"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_pack",
-   "fieldtype": "Check",
-   "label": "Is Pack"
-  },
-  {
-   "default": "0",
-   "fieldname": "pcs_per_pack",
-   "fieldtype": "Int",
-   "label": "Pcs. per Pack"
-  },
-  {
-   "default": "STY-.YYYY.-.####",
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Series",
-   "options": "STY-.YYYY.-.####",
-   "reqd": 1
-  },
-  {
-   "fieldname": "fabric_html_table",
-   "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "fabric_table_buttons",
-   "fieldtype": "HTML",
-   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_fabric\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_fabric\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
-  },
-  {
-   "fieldname": "trims_html_table",
-   "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "trims_table_buttons",
-   "fieldtype": "HTML",
-   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_trims\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_trims\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
   },
   {
    "fieldname": "fabric_process_route_html_table",
@@ -402,6 +528,49 @@
    "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_fabric_process_route\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_fabric_process_route\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
   },
   {
+   "fieldname": "process_route_table",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "options": "Fabric Process Route"
+  },
+  {
+   "fieldname": "trim_details",
+   "fieldtype": "Section Break",
+   "label": "Trims Details"
+  },
+  {
+   "fieldname": "trims_html_guidelines",
+   "fieldtype": "HTML",
+   "options": "<style type=\"text/css\">\n/* Namespaced: ERPNext ships its own .circle { position:absolute; left:9px; top:8px }\n   which this legend used to reuse, so every swatch stacked on one spot. */\n.smc-legend{display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 8px; padding-left:0; list-style-type:none;}\n.smc-legend li{display:flex; align-items:center; gap:6px; margin:0; font-weight:bold;}\n.smc-legend .smc-dot{position:static; float:none; width:14px; height:14px; border-radius:50%; flex:0 0 auto;}\n.smc-legend .smc-dot-merchandiser{background-color:#C2E1A5;}\n.smc-legend .smc-dot-fabric{background-color:#FFBCBC;}\n.smc-legend .smc-dot-cad{background-color:#BEB2D7;}\n.smc-legend .smc-dot-ta{background-color:#FF944D;}\n.smc-legend .smc-dot-logistics{background-color:#B7E2DB;}\n.smc-legend .smc-dot-tax{background-color:#CECEC3;}\n</style>\n<ul class=\"smc-legend\">\n<li><span class=\"smc-dot smc-dot-merchandiser\"></span>Merchandiser</li>\n<li><span class=\"smc-dot smc-dot-fabric\"></span>Fabric Team / Purchase</li>\n<li><span class=\"smc-dot smc-dot-cad\"></span>CAD</li>\n<li><span class=\"smc-dot smc-dot-ta\"></span>T&amp;A</li>\n<li><span class=\"smc-dot smc-dot-logistics\"></span>Logistics</li>\n<li><span class=\"smc-dot smc-dot-tax\"></span>Tax</li>\n</ul>"
+  },
+  {
+   "fieldname": "trims_html_table",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "trims_table_buttons",
+   "fieldtype": "HTML",
+   "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_trims\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_trims\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
+  },
+  {
+   "fieldname": "trims_table",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "options": "Trims"
+  },
+  {
+   "fieldname": "trims_process_route_details",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Trims Process Route Details"
+  },
+  {
+   "fieldname": "trims_for_process",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Trims"
+  },
+  {
    "fieldname": "trims_process_route_html_table",
    "fieldtype": "HTML",
    "hidden": 1,
@@ -414,9 +583,41 @@
    "options": "<div class=\"small form-clickable-section grid-footer\">\n\t\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t\t<div class=\"grid-buttons\">\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-danger grid-remove-rows hidden\" id=\"delete_row_trims_process_route\" style=\"margin-right: 4px;\">\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<!-- hack to allow firefox include this in tabs -->\n\t\t\t\t\t\t<button class=\"btn btn-xs btn-secondary grid-add-row\" id=\"add_row_trims_process_route\">\n\t\t\t\t\t\t\tAdd Row\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid-pagination\"></div>\n\t\t\t\t\t<div class=\"text-right\">\t\t\t\t\t\t\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>"
   },
   {
+   "fieldname": "trims_process_route_table",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "options": "Trims Process Route"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Style Master",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "cost_details",
    "fieldtype": "Section Break",
    "label": "Cost Details"
+  },
+  {
+   "fieldname": "manufacturing_cost",
+   "fieldtype": "Table",
+   "label": "Manufacturing Cost",
+   "options": "Manufacturing Cost"
+  },
+  {
+   "fieldname": "other_cost",
+   "fieldtype": "Table",
+   "label": "Other Cost",
+   "options": "Other Cost"
+  },
+  {
+   "fieldname": "costing_table",
+   "fieldtype": "HTML",
+   "label": " Style Costing"
   },
   {
    "fieldname": "marker_tab",
@@ -434,9 +635,39 @@
    "label": "Front Design"
   },
   {
+   "fieldname": "image_34",
+   "fieldtype": "Image",
+   "options": "attach_design"
+  },
+  {
+   "fieldname": "column_break_34",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attach_back_design",
+   "fieldtype": "Attach Image",
+   "in_preview": 1,
+   "label": "Back Design"
+  },
+  {
+   "fieldname": "image_37",
+   "fieldtype": "Image",
+   "options": "attach_back_design"
+  },
+  {
    "fieldname": "marker_details_section",
    "fieldtype": "Section Break",
    "label": "Marker Details"
+  },
+  {
+   "fieldname": "marker_table",
+   "fieldtype": "Table",
+   "options": "Marker Table"
+  },
+  {
+   "fieldname": "marker_preview",
+   "fieldtype": "HTML",
+   "label": "Marker Preview"
   },
   {
    "fieldname": "smv_tab",
@@ -449,53 +680,10 @@
    "label": "SMV Details"
   },
   {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "content",
-   "fieldtype": "Data",
-   "label": "Content ( Description )"
-  },
-  {
-   "allow_in_quick_entry": 1,
-   "fieldname": "size_series",
-   "fieldtype": "Link",
-   "label": "Size Series",
-   "options": "Size Series"
-  },
-  {
-   "fieldname": "quote_for",
-   "fieldtype": "Select",
-   "label": "Quote For",
-   "options": "Company\nBuyer"
-  },
-  {
-   "default": "Today",
-   "fieldname": "quote_date",
-   "fieldtype": "Date",
-   "label": "Quote Date"
-  },
-  {
-   "fieldname": "priority",
-   "fieldtype": "Select",
-   "label": "Priority",
-   "options": "Low\nMedium\nHigh"
-  },
-  {
-   "fieldname": "lead_time_days",
-   "fieldtype": "Int",
-   "label": "Lead Days",
-   "non_negative": 1
-  },
-  {
-   "default": "1",
-   "fieldname": "garment_qty",
-   "fieldtype": "Float",
-   "label": "Garment Qty",
-   "precision": "2"
+   "fieldname": "smv_table",
+   "fieldtype": "Table",
+   "label": "SMV",
+   "options": "SMV Table"
   },
   {
    "fieldname": "value_addition_tab",
@@ -514,94 +702,6 @@
    "options": "Value Addition Style"
   },
   {
-   "fieldname": "brand_name",
-   "fieldtype": "Link",
-   "label": "Brand Name",
-   "options": "Brand"
-  },
-  {
-   "description": "The garment Item this style is costed for. Its variants are linked to the style too.",
-   "fieldname": "item",
-   "fieldtype": "Link",
-   "label": "Style Name",
-   "options": "Item",
-   "reqd": 1
-  },
-  {
-   "fieldname": "merchandiser",
-   "fieldtype": "Link",
-   "label": "Merchandiser Code",
-   "options": "Employee"
-  },
-  {
-   "fieldname": "segment",
-   "fieldtype": "Link",
-   "label": "Segment",
-   "options": "Segment"
-  },
-  {
-   "fieldname": "season",
-   "fieldtype": "Link",
-   "label": "Season",
-   "options": "Season"
-  },
-  {
-   "fieldname": "approval_date",
-   "fieldtype": "Date",
-   "label": "Approval Date"
-  },
-  {
-   "fieldname": "attach_back_design",
-   "fieldtype": "Attach Image",
-   "in_preview": 1,
-   "label": "Back Design"
-  },
-  {
-   "fieldname": "column_break_34",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "image_34",
-   "fieldtype": "Image",
-   "options": "attach_design"
-  },
-  {
-   "fieldname": "image_37",
-   "fieldtype": "Image",
-   "options": "attach_back_design"
-  },
-  {
-   "fieldname": "style_number",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Buyer Style Number",
-   "reqd": 1
-  },
-  {
-   "fieldname": "manufacturing_cost",
-   "fieldtype": "Table",
-   "label": "Manufacturing Cost",
-   "options": "Manufacturing Cost"
-  },
-  {
-   "fieldname": "other_cost",
-   "fieldtype": "Table",
-   "label": "Other Cost",
-   "options": "Other Cost"
-  },
-  {
-   "fieldname": "incentive_cost",
-   "fieldtype": "Table",
-   "label": "Incentive Cost",
-   "options": "Incentive Cost"
-  },
-  {
-   "fieldname": "customer",
-   "fieldtype": "Link",
-   "label": "Buyer",
-   "options": "Customer"
-  },
-  {
    "fieldname": "logistics_tab",
    "fieldtype": "Tab Break",
    "label": "Logistics & Incentive Cost"
@@ -612,24 +712,10 @@
    "label": "Logistics Details"
   },
   {
-   "fetch_from": "item.item_group",
-   "fieldname": "style_category",
-   "fieldtype": "Link",
-   "label": "Style Category",
-   "options": "Item Group",
-   "read_only": 1
-  },
-  {
-   "fieldname": "merchandiser_name",
-   "fieldtype": "Data",
-   "label": "Merchandiser Name",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "is_panel",
-   "fieldtype": "Check",
-   "label": "Is Panel"
+   "fieldname": "incentive_cost",
+   "fieldtype": "Table",
+   "label": "Incentive Cost",
+   "options": "Incentive Cost"
   },
   {
    "fieldname": "markup_tab",
@@ -662,29 +748,6 @@
    "options": "Sale Price Markup"
   },
   {
-   "fieldname": "costing_table",
-   "fieldtype": "HTML",
-   "label": " Style Costing"
-  },
-  {
-   "fieldname": "group_id",
-   "fieldtype": "Data",
-   "label": "Group Id"
-  },
-  {
-   "fieldname": "exchange_rate",
-   "fieldtype": "Float",
-   "label": "Exchange Rate",
-   "precision": "2",
-   "read_only": 1
-  },
-  {
-   "fieldname": "smv_table",
-   "fieldtype": "Table",
-   "label": "SMV",
-   "options": "SMV Table"
-  },
-  {
    "fieldname": "lab_test_tab",
    "fieldtype": "Tab Break",
    "label": "Lab Test"
@@ -706,14 +769,6 @@
    "label": "Lab Tests Preview"
   },
   {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "Company",
-   "options": "Company",
-   "remember_last_selected_value": 1
-  },
-  {
    "allow_on_submit": 1,
    "fieldname": "workflow_state",
    "fieldtype": "Link",
@@ -722,64 +777,13 @@
    "no_copy": 1,
    "options": "Workflow State",
    "read_only": 1
-  },
-  {
-   "fieldname": "column_break_style_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_style_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "classification_section",
-   "fieldtype": "Section Break",
-   "label": "Season and Team"
-  },
-  {
-   "fieldname": "column_break_class_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_class_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "quote_section",
-   "fieldtype": "Section Break",
-   "label": "Quotation"
-  },
-  {
-   "fieldname": "column_break_quote_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_quote_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "structure_section",
-   "fieldtype": "Section Break",
-   "label": "Sizes and Structure"
-  },
-  {
-   "fieldname": "column_break_structure_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_structure_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_structure_4",
-   "fieldtype": "Column Break"
   }
  ],
  "image_field": "style_picture",
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-07 17:00:00.000000",
+ "modified": "2026-12-07 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",

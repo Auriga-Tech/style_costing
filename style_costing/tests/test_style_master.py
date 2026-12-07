@@ -9,6 +9,7 @@ import frappe
 from frappe.desk.search import search_link
 from frappe.model.workflow import apply_workflow
 from frappe.tests import IntegrationTestCase
+from frappe.utils import flt
 
 from style_costing import approval, bom, demo, item_types, queries, setup
 from style_costing.docevents.sales_order import style_for_item
@@ -328,11 +329,26 @@ class TestStyleMaster(IntegrationTestCase):
 		# left as drafts, so a site can change the sizes or delete the series
 		self.assertEqual(series.docstatus, 0)
 
-	def test_size_and_component_tables_do_not_repeat_the_section_heading(self):
+	def test_style_details_sections_are_laid_out_in_columns(self):
+		fields = frappe.get_meta("Style Master").fields
+		order = [f.fieldname for f in fields]
+
+		def section(start):
+			rest = fields[order.index(start) + 1 :]
+			end = next(i for i, f in enumerate(rest) if f.fieldtype in ("Section Break", "Tab Break"))
+			return [(f.fieldname, f.fieldtype) for f in rest[:end]]
+
+		# panels beside components, in one section
+		self.assertEqual(
+			section("panel_details"),
+			[("panel_table", "Table"), ("style_component_details", "Column Break"), ("style_component", "Table")],
+		)
+		self.assertEqual(
+			sum(kind == "Column Break" for _name, kind in section("sales_target_details_section")), 2
+		)
+		# the size table does not repeat its section heading
 		meta = frappe.get_meta("Style Master")
-		self.assertEqual(meta.get_field("style_component_details").label, "Style Component")
 		self.assertEqual(meta.get_field("size_details").label, "Size Details")
-		self.assertFalse(meta.get_field("style_component").label)
 		self.assertFalse(meta.get_field("size").label)
 
 	def test_costed_style_notifies_the_costing_manager(self):
@@ -460,17 +476,49 @@ class TestStyleMaster(IntegrationTestCase):
 	def test_demo_data_installs_and_removes_cleanly(self):
 		if frappe.db.get_single_value("Style Costing Settings", "demo_records") not in (None, "", "[]"):
 			self.skipTest("demo data is installed on this site")
-		self.assertEqual(demo.install(), 7)
-		self.assertTrue(frappe.db.exists("Item", {"item_name": "Demo Mens Shirt"}))
+		self.assertGreater(demo.install(), 0)
 		fabric = "DEMO-FABRIC-POPLIN"
 		self.assertTrue(frappe.db.exists("Item", fabric))
 		self.assertEqual(item_types.get_item_type("Demo Fabric"), "Fabric")
 		self.assertRaises(frappe.ValidationError, demo.install)
 
+		styles = []
+		for number in ("DM-SHIRT-01", "DM-TEE-01"):
+			name = frappe.db.get_value("Style Master", {"style_number": number})
+			style = frappe.get_doc("Style Master", name)
+			styles.append(style)
+			self._assert_demo_style_ties_out(style)
+
 		self.assertEqual(demo.remove(), [])
 		self.assertFalse(frappe.db.exists("Item", fabric))
 		self.assertFalse(frappe.db.exists("Item Group", "Demo Fabric"))
+		self.assertFalse(any(frappe.db.exists("Style Master", s.name) for s in styles))
+		self.assertFalse(frappe.db.exists("Operation Bulletin", "DEMO-OB-SHIRT"))
 		self.assertIsNone(item_types.get_item_type("Demo Fabric"))
+
+	def _assert_demo_style_ties_out(self, style):
+		"""Bulletin -> SMV table -> manufacturing lines -> total cost."""
+		bulletin = frappe.get_doc("Operation Bulletin", {"style_no": style.name})
+		rows = json.loads(bulletin.operation_bulletin_data)
+		minutes = {r["parent"]: flt(r["smv"]) for r in rows if r["category"] == "Total"}
+		for section, total in minutes.items():
+			operations = [r for r in rows if r["parent"] == section and not r["lock_row"]]
+			self.assertAlmostEqual(sum(flt(r["smv"]) for r in operations), total, places=2, msg=section)
+		self.assertAlmostEqual(bulletin.gmt_smv, sum(minutes.values()), places=2)
+
+		self.assertEqual({r.process_name: r.smv_cost for r in style.smv_table}, minutes)
+		for line in style.manufacturing_cost:
+			self.assertEqual(line.based_on, "SMV")
+			self.assertAlmostEqual(line.amount_our, line.rate_our * minutes[line.order_type], places=2)
+
+		materials = [*style.fabric_table, *style.trims_table]
+		total = (
+			sum(r.per_piece_value for r in materials)
+			+ sum(r.amount_our for r in style.manufacturing_cost)
+			+ sum(r.rate_our for r in style.other_cost)
+		)
+		self.assertAlmostEqual(style.cost_price_our, total, places=2, msg=style.style_number)
+		self.assertGreater(style.sales_price_target, style.cost_price_our)
 
 	# --- style and item ---------------------------------------------------
 	def test_style_is_named_after_its_item_and_takes_its_group(self):

@@ -155,12 +155,22 @@ Before your first style you need at least:
 
 ### Want to try it first? Use the demo data
 
-In Style Costing Settings click **Install Demo Data**. You get three item groups (already listed in the settings), a fabric, a
-button, a garment item and
-a buyer — enough to build a style straight away.
+In Style Costing Settings click **Install Demo Data**. You get a buyer,
+suppliers, fabrics, trims and garments, and **two fully costed styles** with
+their Operation Bulletins:
 
-When you are done, **Remove Demo Data** deletes exactly those records. Anything
-you have since used on a real document is kept, and you are told which.
+| Style | Total cost | Target price | Shows |
+|---|---|---|---|
+| Demo Mens Shirt | 353.16 | 450 | A healthy margin (21.5%) |
+| Demo Mens T-Shirt | 182.75 | 195 | A low margin (6.3%) |
+
+Open a style to follow the chain: the bulletin's minutes per section, copied by
+**Sync SMV** into the SMV table, costed on the BOM tab at 4 per minute, and added
+to materials and other costs to give the total.
+
+When you are done, **Remove Demo Data** deletes what it created. Records the
+site already had are never touched. Anything you have since used on a real
+document, or submitted, is kept, and you are told which.
 
 ---
 

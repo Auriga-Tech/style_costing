@@ -1108,8 +1108,8 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 		}
 		
 		// display none when is_set checkbox have uncheck
-		frm.toggle_display('style_component_details', frm.doc.is_set > 0);
-		frm.toggle_display('panel_details', frm.doc.is_panel > 0);
+		frm.toggle_display('style_component', frm.doc.is_set > 0);
+		frm.toggle_display('panel_table', frm.doc.is_panel > 0);
 		frm.toggle_display('pcs_per_pack', frm.doc.is_pack > 0);
 	
 		style_costing.on_child("Fabric",{
@@ -1682,10 +1682,10 @@ frm.calulateTrimsTableTotalRowQty = (row) => {
 	// 	// console.log("In Style Costing.");
 	// },
 	is_set:function(frm){
-		frm.toggle_display('style_component_details', frm.doc.is_set > 0);
+		frm.toggle_display('style_component', frm.doc.is_set > 0);
 	},
 	is_panel:function(frm){
-		frm.toggle_display('panel_details', frm.doc.is_panel > 0);
+		frm.toggle_display('panel_table', frm.doc.is_panel > 0);
 	},
 	is_pack:function(frm){
 		frm.toggle_display('pcs_per_pack', frm.doc.is_pack > 0);

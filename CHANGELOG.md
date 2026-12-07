@@ -4,6 +4,15 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Changed
+- Demo data now includes two costed styles with their Operation Bulletins,
+  suppliers, more materials, operations and a lab test template.
+- Style Master: Panels and Style Component sit side by side in one section, and
+  Sales Target Details is in three columns.
+
+### Fixed
+- Installing demo data failed where India Compliance requires HSN codes.
+
 ### Added
 - A **Disabled** box on Season, Segment, Size Series, Position, Component,
   Fabric Content, Weave Structure and Fabric Construction.
