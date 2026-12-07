@@ -1,0 +1,179 @@
+[
+ {
+  "doctype": "Size Series",
+  "series_name": "XS-XXL",
+  "size_table": [
+   {
+    "size": "XS"
+   },
+   {
+    "size": "S"
+   },
+   {
+    "size": "M"
+   },
+   {
+    "size": "L"
+   },
+   {
+    "size": "XL"
+   },
+   {
+    "size": "XXL"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "XXL-5XL",
+  "size_table": [
+   {
+    "size": "XXL"
+   },
+   {
+    "size": "3XL"
+   },
+   {
+    "size": "4XL"
+   },
+   {
+    "size": "5XL"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Men Shirt 38-46",
+  "size_table": [
+   {
+    "size": "38"
+   },
+   {
+    "size": "39"
+   },
+   {
+    "size": "40"
+   },
+   {
+    "size": "42"
+   },
+   {
+    "size": "44"
+   },
+   {
+    "size": "46"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Men Waist 28-40",
+  "size_table": [
+   {
+    "size": "28"
+   },
+   {
+    "size": "30"
+   },
+   {
+    "size": "32"
+   },
+   {
+    "size": "34"
+   },
+   {
+    "size": "36"
+   },
+   {
+    "size": "38"
+   },
+   {
+    "size": "40"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Women UK 6-18",
+  "size_table": [
+   {
+    "size": "6"
+   },
+   {
+    "size": "8"
+   },
+   {
+    "size": "10"
+   },
+   {
+    "size": "12"
+   },
+   {
+    "size": "14"
+   },
+   {
+    "size": "16"
+   },
+   {
+    "size": "18"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Kids 2-14 Years",
+  "size_table": [
+   {
+    "size": "2-3Y"
+   },
+   {
+    "size": "4-5Y"
+   },
+   {
+    "size": "6-7Y"
+   },
+   {
+    "size": "8-9Y"
+   },
+   {
+    "size": "10-11Y"
+   },
+   {
+    "size": "12-14Y"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Infant 0-24 Months",
+  "size_table": [
+   {
+    "size": "0-3M"
+   },
+   {
+    "size": "3-6M"
+   },
+   {
+    "size": "6-9M"
+   },
+   {
+    "size": "9-12M"
+   },
+   {
+    "size": "12-18M"
+   },
+   {
+    "size": "18-24M"
+   }
+  ]
+ },
+ {
+  "doctype": "Size Series",
+  "series_name": "Free Size",
+  "size_table": [
+   {
+    "size": "Free Size"
+   }
+  ]
+ }
+]

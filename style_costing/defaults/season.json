@@ -1,0 +1,14 @@
+[
+ {
+  "doctype": "Season",
+  "name1": "Winter"
+ },
+ {
+  "doctype": "Season",
+  "name1": "Autumn"
+ },
+ {
+  "doctype": "Season",
+  "name1": "Summer"
+ }
+]

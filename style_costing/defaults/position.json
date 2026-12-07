@@ -1,0 +1,74 @@
+[
+ {
+  "doctype": "Position",
+  "position_name": "Body"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Front"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Back"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Yoke"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Shoulder"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Chest"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Neck"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Collar"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Sleeve"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Cuff"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Placket"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Pocket"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Hood"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Side Panel"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Waistband"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Leg"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "Hem"
+ },
+ {
+  "doctype": "Position",
+  "position_name": "All Over"
+ }
+]

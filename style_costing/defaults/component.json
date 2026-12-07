@@ -1,0 +1,70 @@
+[
+ {
+  "doctype": "Component",
+  "component_name": "Top"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Bottom"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "T-Shirt"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Shirt"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Sweatshirt"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Hoodie"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Jacket"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Waistcoat"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Trousers"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Shorts"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Skirt"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Leggings"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Dress"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Romper"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Kurta"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Dupatta"
+ },
+ {
+  "doctype": "Component",
+  "component_name": "Cap"
+ }
+]

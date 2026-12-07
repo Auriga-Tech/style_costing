@@ -12,7 +12,7 @@ industry**.
 | Current version | 1.0.0, on branch `version-16` (see CHANGELOG.md) |
 | Platform | Frappe v16 · ERPNext v16 · Python ≥ 3.14 |
 | Dependency | ERPNext (`required_apps = ["erpnext"]`) |
-| Scale | 52 DocTypes · 4 reports · 3 print formats · 1 dashboard · 3,745 lines client JS · 57 integration tests |
+| Scale | 52 DocTypes · 4 reports · 3 print formats · 1 dashboard · 3,745 lines client JS · 62 integration tests |
 | Target | Public release — any garment exporter or CMT manufacturer on ERPNext |
 
 ### Status at a glance — 2026-10-07
@@ -214,7 +214,7 @@ of an input item to a finished material: sequence, process type, input/output
 item-colour-size, required qty, loss %, yarn conversion, rates.
 
 **Masters** — ~25 master DocTypes across style, fabric/trim technical, costing,
-production, lab testing and planning. Seven ship with default data.
+production, lab testing and planning. Fourteen ship with default data.
 
 ### 2.5 What exists today vs. what a product needs
 

@@ -8,7 +8,8 @@
  "engine": "InnoDB",
  "field_order": [
   "position_name",
-  "description"
+  "description",
+  "disabled"
  ],
  "fields": [
   {
@@ -21,11 +22,20 @@
    "fieldname": "description",
    "fieldtype": "Data",
    "label": "Description"
+  },
+  {
+   "default": "0",
+   "description": "A disabled value is no longer offered for selection. Styles already using it keep it.",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Disabled"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-07 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Position",

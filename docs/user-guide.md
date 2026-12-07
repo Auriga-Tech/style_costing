@@ -164,6 +164,17 @@ you have since used on a real document is kept, and you are told which.
 
 ---
 
+### Retiring a value
+
+**Season, Segment, Size Series, Position, Component, Classification, Fabric
+Content, Weave Structure** and **Fabric Construction** each have a **Disabled**
+box. A disabled value is no longer offered when you choose one,
+including in report and dashboard filters. Styles and items that already use it keep it.
+
+The app starts you with common seasons, segments, size series, positions,
+garment components, fabric classifications, fibres, weaves and knit
+constructions. Disable or delete the ones you do not use, and add your own.
+
 ## 2. Cost your first style
 
 Go to **Style Costing → Style Master → Add Style Master**. The form has nine tabs.

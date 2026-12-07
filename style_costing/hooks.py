@@ -65,7 +65,9 @@ doc_events = {
 # Fixtures
 # --------
 # Structural defaults only: generic garment-industry masters every install
-# needs. Site-specific data such as merchandisers is not shipped; sample
+# needs. Values a site can disable or delete (seasons, segments, sizes,
+# fibres, weaves and the like) are not here: they are created once at install
+# (style_costing/defaults, see setup.py). Site-specific data such as merchandisers is not shipped; sample
 # records for trials live in style_costing/demo and install from the settings page. The v13 app also exported a
 # site-wide dump of all 34 Workspaces, which would overwrite the standard
 # ERPNext ones - the Style Costing workspace is a proper app workspace here instead.
@@ -75,7 +77,5 @@ fixtures = [
 	{"dt": "Cost Type"},
 	{"dt": "Production Category"},
 	{"dt": "Production Process"},
-	{"dt": "Season"},
-	{"dt": "Segment"},
 	{"dt": "Value Addition"},
 ]

@@ -1,0 +1,87 @@
+[
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Single Jersey"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Slub Jersey"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Interlock"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "1x1 Rib"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "2x2 Rib"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Purl"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Single Pique"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Double Pique"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Waffle Knit"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Pointelle"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Jacquard Knit"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Two Thread Fleece"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Three Thread Fleece"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "French Terry"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Velour"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Ponte"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Scuba"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Tricot"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Raschel"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Mesh"
+ },
+ {
+  "doctype": "Fabric Construction",
+  "construction": "Flat Knit",
+  "description": "Collars and cuffs"
+ }
+]

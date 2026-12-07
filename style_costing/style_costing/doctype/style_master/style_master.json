@@ -193,13 +193,12 @@
   {
    "fieldname": "style_component_details",
    "fieldtype": "Section Break",
-   "label": "Style Component Details"
+   "label": "Style Component"
   },
   {
    "fieldname": "style_component",
    "fieldtype": "Table",
-   "label": "Style  Component",
-   "options": "Style Component"
+      "options": "Style Component"
   },
   {
    "default": "0",
@@ -221,8 +220,7 @@
   {
    "fieldname": "size",
    "fieldtype": "Table",
-   "label": "Size",
-   "options": "Size Data"
+      "options": "Size Data"
   },
   {
    "fieldname": "techpack_tab",
@@ -781,7 +779,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-04 20:00:00.000000",
+ "modified": "2026-12-07 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Style Costing",
  "name": "Style Master",

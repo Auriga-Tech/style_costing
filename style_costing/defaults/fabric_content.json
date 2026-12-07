@@ -1,0 +1,126 @@
+[
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Cotton"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Organic Cotton"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Better Cotton"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Linen"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Hemp"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Jute"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Ramie"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Silk"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Wool"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Merino Wool"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Cashmere"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Mohair"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Angora"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Alpaca"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Viscose"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Modal"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Lyocell"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Cupro"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Bamboo Viscose"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Acetate"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Triacetate"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Polyester"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Recycled Polyester"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Nylon"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Recycled Nylon"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Acrylic"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Modacrylic"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Elastane"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Polypropylene"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Polyurethane"
+ },
+ {
+  "doctype": "Fabric Content",
+  "fabric_content_name": "Metallic Yarn"
+ }
+]

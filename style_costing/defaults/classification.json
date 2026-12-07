@@ -1,0 +1,38 @@
+[
+ {
+  "doctype": "Classification",
+  "classification_name": "Shell"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Lining"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Interlining"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Pocketing"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Contrast"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Rib"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Binding"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Facing"
+ },
+ {
+  "doctype": "Classification",
+  "classification_name": "Padding"
+ }
+]

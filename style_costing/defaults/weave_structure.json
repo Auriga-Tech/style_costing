@@ -1,0 +1,86 @@
+[
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Plain"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Warp Rib"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Weft Rib"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Basket"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Oxford"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Ripstop"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "2/1 Twill"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "3/1 Twill"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "2/2 Twill"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Broken Twill"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Herringbone"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Satin"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Sateen"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Dobby"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Jacquard"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Leno"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Honeycomb"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Crepe"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Seersucker"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Corduroy"
+ },
+ {
+  "doctype": "Weave Structure",
+  "structure_name": "Velvet"
+ }
+]

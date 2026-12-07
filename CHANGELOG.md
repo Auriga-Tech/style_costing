@@ -4,6 +4,16 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Added
+- A **Disabled** box on Season, Segment, Size Series, Position, Component,
+  Fabric Content, Weave Structure and Fabric Construction.
+- 31 fibres, 21 weaves and 21 knit constructions to start with.
+- 8 size series, 9 fabric classifications, 18 positions and 17 garment
+  components to start with, and a **Disabled** box on Classification.
+- Seasons and segments are now created at install instead of re-imported on
+  each migrate, so a disabled one stays disabled.
+- The Size and Style Component tables no longer repeat their section heading.
+
 ### Changed
 - On Item, Fabric Details is laid out in three columns of related fields, and
   Composition and Item Reference share one section without a heading.

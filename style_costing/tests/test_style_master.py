@@ -3,8 +3,10 @@
 """End-to-end checks for the v13 -> v16 port of Style Master."""
 
 import json
+import os
 
 import frappe
+from frappe.desk.search import search_link
 from frappe.model.workflow import apply_workflow
 from frappe.tests import IntegrationTestCase
 
@@ -263,6 +265,75 @@ class TestStyleMaster(IntegrationTestCase):
 			("Number Card", "Styles in Progress"),
 		):
 			self.assertTrue(frappe.db.exists(doctype, name), f"{doctype} {name}")
+
+	def test_disabled_masters_are_not_offered(self):
+		for doctype, values in (
+			("Season", {"name1": "SMC Off Season"}),
+			("Segment", {"name1": "SMC Off Segment"}),
+			("Size Series", {"series_name": "SMC Off Sizes"}),
+			("Position", {"position_name": "SMC Off Position"}),
+			("Component", {"component_name": "SMC Off Component"}),
+			("Fabric Content", {"fabric_content_name": "SMC Off Fibre"}),
+			("Weave Structure", {"structure_name": "SMC Off Weave"}),
+			("Fabric Construction", {"construction": "SMC Off Knit"}),
+			("Classification", {"classification_name": "SMC Off Class"}),
+		):
+			name = _mk(doctype, **values)
+			offered = lambda: [r["value"] for r in search_link(doctype, "SMC Off")]
+			self.assertIn(name, offered(), doctype)
+			frappe.db.set_value(doctype, name, "disabled", 1)
+			self.assertNotIn(name, offered(), doctype)
+
+	def test_a_disabled_season_stays_disabled_through_an_upgrade(self):
+		# migrate re-imports every file in fixtures/, so these must not be there.
+		# (Running that import here would commit the test records to the site.)
+		for filename in setup.DEFAULT_RECORDS:
+			self.assertFalse(os.path.exists(frappe.get_app_path("style_costing", "fixtures", filename)))
+
+		self.addCleanup(frappe.db.set_value, "Season", "Winter", "disabled", 0)
+		frappe.db.set_value("Season", "Winter", "disabled", 1)
+		setup.create_default_records()
+		self.assertEqual(frappe.db.get_value("Season", "Winter", "disabled"), 1)
+		self.assertTrue(frappe.db.exists("Segment", "Knit"))
+
+	def test_fabric_values_are_added_once_and_can_be_deleted(self):
+		setup.create_default_records()
+		for doctype, count, sample in (
+			("Fabric Content", 31, "Elastane"),
+			("Weave Structure", 21, "2/1 Twill"),
+			("Fabric Construction", 21, "Single Jersey"),
+		):
+			with open(frappe.get_app_path("style_costing", "defaults", frappe.scrub(doctype) + ".json")) as f:
+				self.assertEqual(len(json.load(f)), count, doctype)
+			self.assertTrue(frappe.db.exists(doctype, sample), sample)
+
+		# nothing brings a deleted value back short of installing again
+		frappe.delete_doc("Weave Structure", "Leno")
+		self.assertFalse(frappe.db.exists("Weave Structure", "Leno"))
+
+	def test_style_masters_start_with_values(self):
+		setup.create_default_records()
+		for doctype, count, sample in (
+			("Size Series", 8, "XS-XXL"),
+			("Classification", 9, "Shell"),
+			("Position", 18, "Collar"),
+			("Component", 17, "Bottom"),
+		):
+			with open(frappe.get_app_path("style_costing", "defaults", frappe.scrub(doctype) + ".json")) as f:
+				self.assertEqual(len(json.load(f)), count, doctype)
+			self.assertTrue(frappe.db.exists(doctype, sample), sample)
+
+		series = frappe.get_doc("Size Series", "XS-XXL")
+		self.assertEqual([row.size for row in series.size_table], ["XS", "S", "M", "L", "XL", "XXL"])
+		# left as drafts, so a site can change the sizes or delete the series
+		self.assertEqual(series.docstatus, 0)
+
+	def test_size_and_component_tables_do_not_repeat_the_section_heading(self):
+		meta = frappe.get_meta("Style Master")
+		self.assertEqual(meta.get_field("style_component_details").label, "Style Component")
+		self.assertEqual(meta.get_field("size_details").label, "Size Details")
+		self.assertFalse(meta.get_field("style_component").label)
+		self.assertFalse(meta.get_field("size").label)
 
 	def test_costed_style_notifies_the_costing_manager(self):
 		self.addCleanup(_set_setting, "enable_approval_workflow", 0)

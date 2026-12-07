@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Auriga and contributors
 # For license information, please see license.txt
 
+import json
+
 import frappe
 from frappe import _
 
@@ -26,6 +28,34 @@ def has_app_permission() -> bool:
 
 def after_install():
 	create_role_profiles()
+	create_default_records()
+
+
+# file in style_costing/defaults -> the field each record is named after
+DEFAULT_RECORDS = {
+	"season.json": "name1",
+	"segment.json": "name1",
+	"fabric_content.json": "fabric_content_name",
+	"weave_structure.json": "structure_name",
+	"fabric_construction.json": "construction",
+	"size_series.json": "series_name",
+	"classification.json": "classification_name",
+	"position.json": "position_name",
+	"component.json": "component_name",
+}
+
+
+def create_default_records():
+	"""The values a new site starts with, which it can then disable or delete.
+	They are not fixtures: Frappe re-imports those on every migrate, which would
+	switch a disabled value back on and recreate a deleted one. An existing record
+	is left as the site has it."""
+	for filename, name_field in DEFAULT_RECORDS.items():
+		with open(frappe.get_app_path("style_costing", "defaults", filename)) as f:
+			records = json.load(f)
+		for record in records:
+			if not frappe.db.exists(record["doctype"], record[name_field]):
+				frappe.get_doc(record).insert(ignore_permissions=True)
 
 
 def create_role_profiles():

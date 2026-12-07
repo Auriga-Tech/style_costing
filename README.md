@@ -50,7 +50,7 @@ Groups hold fabric, trims and finished goods.
 **52 DocTypes.** Style Master is the only one most users open; it is
 submittable and carries 112 fields across 9 tabs. Around 25 are masters
 (seasons, segments, cost heads, lab tests, ...), one is the settings page, and
-the rest are the child tables behind Style Master's grids. Seven masters ship
+the rest are the child tables behind Style Master's grids. Fourteen masters ship
 with generic default records.
 
 **Style Costing Settings** — the style naming series, the defaults a new style
@@ -131,7 +131,8 @@ style_costing/
 │   ├── item.js, item_list.js, quotation.js
 ├── desktop_icon/                   the app tile on the desk
 ├── workspace_sidebar/              the app's sidebar menu
-├── fixtures/                       structural defaults (cost heads, seasons, segments, ...)
+├── fixtures/                       structural defaults (cost heads, cost types, ...)
+├── defaults/                       seasons, sizes, positions, fibres, weaves...: added at install
 ├── approval.py                     the optional approval workflow
 ├── bom.py                          BOM generation from a style
 ├── setup.py                        install hooks, role profiles, setup warnings
@@ -248,7 +249,7 @@ removed).
 bench --site <site> run-tests --app style_costing
 ```
 
-`tests/test_style_master.py` holds 57 integration tests: Item and Item Group
+`tests/test_style_master.py` holds 62 integration tests: Item and Item Group
 being left alone, the item-type listing, the Style Master lifecycle and tab structure, every whitelisted link
 query, process routes, the settings, roles, the approval workflow, BOM
 generation and reconciliation, the reports, the buyer print format, demo data
