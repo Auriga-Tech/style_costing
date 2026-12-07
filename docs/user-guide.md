@@ -34,6 +34,11 @@ Everything lives in the **Style Costing** app. Open it from the desk: click the
 blue price-tag tile. The menu on the left then lists every document, report and
 master, and the page itself has shortcuts, counts and charts.
 
+The narrow bar of icons at the far left switches between Style Costing and the
+ERPNext modules (Selling, Buying, Stock, Manufacturing and so on). Once you open
+an ERPNext module the bar is ERPNext's own: click the logo at its top to go back
+to the home screen and the price-tag tile.
+
 You see the tile if you have one of the app's roles (Costing Manager,
 Merchandiser, Production Planner) or are a System Manager.
 

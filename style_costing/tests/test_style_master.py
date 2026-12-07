@@ -403,6 +403,20 @@ class TestStyleMaster(IntegrationTestCase):
 		for expected in ("Style Master", "Operation Bulletin", "Style Costing Settings"):
 			self.assertIn(expected, targets)
 
+	def test_dock_lists_style_costing_and_erpnext_modules(self):
+		from frappe.apps import get_apps
+		from frappe.desk.doctype.dock.dock import get_app_dock, get_app_entry_set, mounted_apps
+
+		entries = [row["link_to"] for row in get_app_entry_set("style_costing")]
+		self.assertEqual(entries[0], "Style Costing")
+		for module in ("Accounts", "Selling", "Buying", "Stock", "Manufacturing"):
+			self.assertIn(module, entries)
+		# every module ERPNext puts on its own rail is on ours too
+		self.assertLessEqual({row["link_to"] for row in get_app_dock("erpnext")}, set(entries))
+		# not mounted on ERPNext, which would take the app off the home screen
+		self.assertNotIn("style_costing", mounted_apps())
+		self.assertIn("style_costing", [app["name"] for app in get_apps()])
+
 	def test_older_sidebar_file_lists_the_same_links(self):
 		"""Sites still on the icon grid read the older fixture; keep the two in step."""
 

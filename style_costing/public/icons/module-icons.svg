@@ -1,0 +1,9 @@
+<!-- The Style Costing mark for the desk dock: a price tag, drawn like the other soft module icons. -->
+
+<svg id="style-costing-module-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="icon-style-costing-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M3.5 11.2V5a1.5 1.5 0 0 1 1.5-1.5h6.2a2 2 0 0 1 1.4.6l7.5 7.5a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0l-7.5-7.5a2 2 0 0 1-.6-1.4Z" class="soft-body"/>
+		<circle cx="8.2" cy="8.2" r="1.7" class="soft-accent"/>
+		<path d="M11.5 15.5l4-4" class="soft-accent-line"/>
+	</symbol>
+</svg>

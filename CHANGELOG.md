@@ -4,6 +4,10 @@ All notable changes to Style Costing. Versions follow [Semantic Versioning](http
 
 ## Unreleased
 
+### Added
+- A bar of module icons (Frappe's Dock) inside Style Costing, listing Style
+  Costing and the ERPNext modules. The home screen tile stays.
+
 ### Changed
 - The Fabric and Trims tables on the BOM tab are now Frappe's own child tables:
   the first three columns stay fixed, columns are wider and can be resized, and

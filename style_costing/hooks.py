@@ -29,6 +29,7 @@ required_apps = ["erpnext"]
 # near-identical copies wired up through doctype_js; it is now one bundle.
 app_include_js = "style_costing.bundle.js"
 app_include_css = "style_costing.bundle.css"
+app_include_icons = ["/assets/style_costing/icons/module-icons.svg"]
 
 # include js in doctype views
 doctype_js = {
